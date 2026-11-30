@@ -134,7 +134,9 @@ namespace Risa
                 case Key.Delete:
                     // Действие при нажатии Del
                     MainViewModel vm = (MainViewModel)DataContext;
-                    vm.RemoveSelected(new List<ImageItem>((IEnumerable<ImageItem>)AllImages[Index]));
+                    List<ImageItem> temp = new List<ImageItem>();
+                    temp.Add(AllImages[Index]);
+                    vm.RemoveSelected(temp);
                     if (Index >= AllImages.Count)
                     {
                         Index = 0;

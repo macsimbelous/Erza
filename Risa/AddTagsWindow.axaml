@@ -5,6 +5,7 @@
         x:Class="Risa.AddTagsWindow"
         SizeToContent="WidthAndHeight"
         CanResize="False"
+        WindowStartupLocation="CenterOwner"
         Title="AddTagsWindow">
   <Grid ColumnDefinitions="*" RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto" Margin="3">
       <AutoCompleteBox Grid.Column="0" Grid.Row="0"

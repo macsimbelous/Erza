@@ -6,6 +6,8 @@
         SizeToContent="WidthAndHeight"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
+        Opened="OnOpened"
+        Closing="OnClosing"
         Title="FindSimilarOptionsWindow">
   <StackPanel Margin="4" Orientation="Horizontal" HorizontalAlignment="Left">
       <TextBlock Margin="4" Text="Похожесть(%)" VerticalAlignment="Center" FontSize="18"/>

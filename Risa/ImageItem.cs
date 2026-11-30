@@ -31,7 +31,7 @@ public partial class ImageItem : ObservableObject
     {
         ImageInfo = imageinfo;
         Title = Path.GetFileName(imageinfo.FilePath);
-        ThumbnailPath = MainWindow.PreviewPath + "\\" + imageinfo.Hash[0] + "\\" + imageinfo.Hash[1] + "\\" + imageinfo.Hash + ".jpg";
+        ThumbnailPath = MainWindow.Options.PreviewPath + imageinfo.Hash[0] + "\\" + imageinfo.Hash[1] + "\\" + imageinfo.Hash + ".jpg";
     }
 
     // Вызывается только тогда, когда строка попадает в видимую область экрана

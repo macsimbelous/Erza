@@ -28,15 +28,18 @@ namespace Risa;
 public partial class MainWindow : Window
 {
     public static SQLiteConnection Erza;
-    public static string PreviewPath = "D:\\previews";
-    private string WallPath = "D:\\Wallpapers\\";
+    public static RisaOptions Options;
     private const int PreviewWidth = 300;
     private const int PreviewHeight = 225;
     public ObservableCollection<string> Tags { get; } = new();
     public MainWindow()
     {
         InitializeComponent();
-        Erza = new SQLiteConnection(@"data source=C:\utils\data\erza.sqlite");
+        Options = new RisaOptions(@"C:\utils\cfg\risa");
+        Options.LoadOptions();
+        this.Width = Options.MainWindowWidth;
+        this.Height = Options.MainWindowHeight;
+        Erza = new SQLiteConnection(Options.DatabaseConnectionString);
         Erza.Open();
         using (SQLiteCommand command = new SQLiteCommand(Erza))
         {
@@ -297,7 +300,7 @@ public partial class MainWindow : Window
         {
             try
             {
-                string dest_path = WallPath + Path.GetFileName(item.ImageInfo.FilePath);
+                string dest_path = Options.WallpapersPath + Path.GetFileName(item.ImageInfo.FilePath);
                 if (File.Exists(dest_path))
                 {
                     var box = MessageBoxManager.GetMessageBoxStandard(new MessageBoxStandardParams
@@ -586,7 +589,7 @@ public partial class MainWindow : Window
             try
             {
                 var p_size = new MagickGeometry(PreviewWidth, PreviewHeight);
-                string dest_file = PreviewPath + "\\" + item.ImageInfo.Hash[0] + "\\" + item.ImageInfo.Hash[1] + "\\" + item.ImageInfo.Hash + ".jpg";
+                string dest_file = Options.PreviewPath + item.ImageInfo.Hash[0] + "\\" + item.ImageInfo.Hash[1] + "\\" + item.ImageInfo.Hash + ".jpg";
                 using (MagickImage img = new MagickImage(item.ImageInfo.FilePath))
                 {
                     img.Resize(p_size);
@@ -647,6 +650,9 @@ public partial class MainWindow : Window
     private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
         Erza.Close();
+        Options.MainWindowWidth = (int)this.Width;
+        Options.MainWindowHeight = (int)this.Height;
+        Options.SaveOptions();
     }
     private void SearchButtonClick(object? sender, RoutedEventArgs e)
     {

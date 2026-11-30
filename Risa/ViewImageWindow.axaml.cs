@@ -29,8 +29,6 @@ namespace Risa
 {
     public partial class ViewImageWindow : Avalonia.Controls.Window
     {
-        const int ImageSize = 448; // MOAT Tagger uses 448x448 input size
-        const float Threshold = 0.4772f; // Standard F1 threshold recommendation
         public ImageInfo CurrentImageInfo { get; set; }
         private int Index = -1;
         private List<ImageItem> AllImages;
@@ -178,7 +176,9 @@ namespace Risa
                 case Key.Delete:
                     // Действие при нажатии Del
                     MainViewModel vm = (MainViewModel)DataContext;
-                    vm.RemoveSelected(new List<ImageItem>((IEnumerable<ImageItem>)AllImages[Index]));
+                    List<ImageItem> temp = new List<ImageItem>();
+                    temp.Add(AllImages[Index]);
+                    vm.RemoveSelected(temp);
                     if (Index >= AllImages.Count)
                     {
                         Index = 0;
@@ -261,8 +261,8 @@ namespace Risa
         }
         private async void GenAITagsButtonClick(object? sender, RoutedEventArgs e)
         {
-            string modelPath = @"C:\utils\data\models\wd-eva02-large-tagger-v3\model.onnx";
-            string csvPath = @"C:\utils\data\models\wd-eva02-large-tagger-v3\selected_tags.csv";
+            string modelPath = MainWindow.Options.AIModelPath;
+            string csvPath = MainWindow.Options.AISelectedTagsPath;
             string imagePath = AllImages[Index].ImageInfo.FilePath;
             if (!File.Exists(modelPath) || !File.Exists(csvPath) || !File.Exists(imagePath))
             {
@@ -287,7 +287,7 @@ namespace Risa
             var inputMeta = new List<NamedOnnxValue>
             {
                 //NamedOnnxValue.CreateFromTensor("input_1:0", new DenseTensor<float>(inputData, new[] { 1, ImageSize, ImageSize, 3 }))
-                NamedOnnxValue.CreateFromTensor("input", new DenseTensor<float>(inputData, new[] { 1, ImageSize, ImageSize, 3 }))
+                NamedOnnxValue.CreateFromTensor("input", new DenseTensor<float>(inputData, new[] { 1, MainWindow.Options.AIImageSize, MainWindow.Options.AIImageSize, 3 }))
             };
             // 4. Run Inference via ONNX Runtime
             using var session = new InferenceSession(modelPath);
@@ -310,7 +310,7 @@ namespace Risa
             List<string> temp = new List<string>();
             for (int i = 0; i < probabilities.Length; i++)
             {
-                if (probabilities[i] >= Threshold && i < tags.Count)
+                if (probabilities[i] >= MainWindow.Options.AIThreshold && i < tags.Count)
                 {
                     //predictedTags.Add((tags[i].Name, probabilities[i], tags[i].Category));
                     temp.Add(tags[i].Name);
@@ -370,6 +370,7 @@ namespace Risa
         }
         private float[] PreprocessImage(string path)
         {
+            int ImageSize = MainWindow.Options.AIImageSize;
             // Load using OpenCvSharp
             using Mat src = Cv2.ImRead(path, ImreadModes.Color);
             if (src.Empty()) throw new Exception("Could not load image.");
