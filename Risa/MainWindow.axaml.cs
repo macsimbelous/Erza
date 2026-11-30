@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         Options.LoadOptions();
         this.Width = Options.MainWindowWidth;
         this.Height = Options.MainWindowHeight;
+        this.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Erza = new SQLiteConnection(Options.DatabaseConnectionString);
         Erza.Open();
         using (SQLiteCommand command = new SQLiteCommand(Erza))
