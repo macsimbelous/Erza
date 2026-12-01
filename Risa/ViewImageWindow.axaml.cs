@@ -110,7 +110,7 @@ namespace Risa
             if (Index < 0) return;
             LoadImage();
         }
-        private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+        private async void OnWindowKeyDown(object? sender, KeyEventArgs e)
         {
             switch (e.Key)
             {
@@ -175,15 +175,30 @@ namespace Risa
                     break;
                 case Key.Delete:
                     // Действие при нажатии Del
-                    MainViewModel vm = (MainViewModel)DataContext;
-                    List<ImageItem> temp = new List<ImageItem>();
-                    temp.Add(AllImages[Index]);
-                    vm.RemoveSelected(temp);
-                    if (Index >= AllImages.Count)
+                    var box = MessageBoxManager.GetMessageBoxStandard(new MessageBoxStandardParams
                     {
-                        Index = 0;
+                        ButtonDefinitions = ButtonEnum.YesNo,
+                        ContentTitle = "Подтверждение",
+                        ContentMessage = "Удалить текущее изображение?",
+                        Icon = MsBox.Avalonia.Enums.Icon.Question,
+                        // Открыть строго по центру родительского окна
+                        WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                        EnterDefaultButton = ClickEnum.Yes,
+                    });
+                    // Обязательно передаем 'this' (ссылку на родительский Window)
+                    var result = await box.ShowWindowDialogAsync(this);
+                    if (result == ButtonResult.Yes)
+                    {
+                        MainViewModel vm = (MainViewModel)DataContext;
+                        List<ImageItem> temp = new List<ImageItem>();
+                        temp.Add(AllImages[Index]);
+                        vm.RemoveSelected(temp);
+                        if (Index >= AllImages.Count)
+                        {
+                            Index = 0;
+                        }
+                        LoadImage();
                     }
-                    LoadImage();
                     e.Handled = true;
                     break;
             }
