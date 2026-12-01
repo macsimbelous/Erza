@@ -20,7 +20,7 @@
     </Grid.ColumnDefinitions>
         <GridSplitter Grid.Column="1" Background="Gray" ResizeDirection="Columns" Grid.RowSpan="3"/>
         <!--<ListBox Grid.Row="0" Grid.Column="0" x:Name="TagsListBox"></ListBox>-->
-        <ListBox Grid.Row="0" Grid.Column="0" x:Name="TagsListBox" SelectionMode="Multiple">
+        <ListBox Grid.Row="0" Grid.Column="0" x:Name="TagsListBox" SelectionMode="Multiple" Margin="2,0,2,0">
         <ListBox.ItemTemplate>
             <DataTemplate x:DataType="models:RisaTagInfo">
                 <Grid ColumnDefinitions="*, Auto" Margin="4">
@@ -55,14 +55,14 @@
             </DataTemplate>
         </ListBox.ItemTemplate>
     </ListBox>
-        <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="0">
+        <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="0" Margin="2,0,2,0">
             <Button Click="AddTagsButtonClick" Content="+" FontWeight="Bold"/>
             <Button Click="RemoveTagsButtonClick" Content="-" FontWeight="Bold"/>
             <Button Click="GenAITagsButtonClick" Content="ИИ"/>
             <Button Click="SearchButtonClick" Content="Найти"/>
             <Button Click="FavoritedButtonClick"><Image x:Name="FavoritedButton" Width="24" Height="17" Source="/Assets/not_favorited.png"/></Button>
         </StackPanel>
-        <Grid Grid.Column="0" Grid.Row="2" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,0,2,0">
+        <Grid Grid.Column="0" Grid.Row="2" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="2,0,2,0">
             <TextBlock Grid.Row="0" Grid.Column="0">Формат файла:</TextBlock>
             <TextBlock x:Name="ImageFormatTextBlock" Grid.Row="0" Grid.Column="1" Text="JPEG" TextAlignment="Right"/>
             <TextBlock Grid.Row="1" Grid.Column="0">Разрешение:</TextBlock>

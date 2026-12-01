@@ -204,7 +204,7 @@ public partial class MainWindow : Window
         else
         {
             MainViewModel vm = (MainViewModel)DataContext;
-            int result = (int)Math.Ceiling((double)vm.CountImages / (double)vm.ColumnsCount);
+            int result = (int)Math.Ceiling((double)win.Index / (double)vm.ColumnsCount);
             RowsListBox.ScrollIntoView(result);
         }
     }
@@ -236,7 +236,7 @@ public partial class MainWindow : Window
         else
         {
             MainViewModel vm = (MainViewModel)DataContext;
-            int result = (int)Math.Ceiling((double)vm.CountImages / (double)vm.ColumnsCount);
+            int result = (int)Math.Ceiling((double)win.Index / (double)vm.ColumnsCount);
             RowsListBox.ScrollIntoView(result);
         }
     }
@@ -248,7 +248,7 @@ public partial class MainWindow : Window
         };
         await win.ShowDialog(this);
         MainViewModel vm = (MainViewModel)DataContext;
-        int result = (int)Math.Ceiling((double)vm.CountImages / (double)vm.ColumnsCount);
+        int result = (int)Math.Ceiling((double)win.Index / (double)vm.ColumnsCount);
         RowsListBox.ScrollIntoView(result);
     }
     private async void OnRemoveMenuItemClick(object? sender, RoutedEventArgs e)

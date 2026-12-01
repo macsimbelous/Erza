@@ -15,7 +15,7 @@ namespace Risa
 {
     public partial class FullScreenWindow : Window
     {
-        private int Index = -1;
+        public int Index = -1;
         private List<ImageItem> AllImages;
         public FullScreenWindow()
         {

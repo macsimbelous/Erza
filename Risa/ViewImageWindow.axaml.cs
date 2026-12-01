@@ -30,7 +30,7 @@ namespace Risa
     public partial class ViewImageWindow : Avalonia.Controls.Window
     {
         public ImageInfo CurrentImageInfo { get; set; }
-        private int Index = -1;
+        public int Index = -1;
         private List<ImageItem> AllImages;
         private Bitmap FavoritedImage;
         private Bitmap NotFavoritedImage;
@@ -95,7 +95,7 @@ namespace Risa
             CountTagsTextBlock.Text = ImageTags.Count.ToString();
             ImageFormatTextBlock.Text = Path.GetExtension(item.ImageInfo.FilePath).ToUpper().Remove(0, 1);
             ImageResolutionTextBlock.Text = CurrentImage.Source.Size.ToString();
-            ImageFileSizeTextBlock.Text = new FileInfo(item.ImageInfo.FilePath).Length.ToString();
+            ImageFileSizeTextBlock.Text = new FileInfo(item.ImageInfo.FilePath).Length.ToString("N0");
         }
         private void OnOpened(object? sender, EventArgs e)
         {
