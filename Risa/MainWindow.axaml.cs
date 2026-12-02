@@ -44,7 +44,7 @@ public partial class MainWindow : Window
         Erza.Open();
         using (SQLiteCommand command = new SQLiteCommand(Erza))
         {
-            command.CommandText = "SELECT tag, count FROM tags ORDER BY tag ASC";
+            command.CommandText = "SELECT tag, count FROM tags WHERE count > 0 ORDER BY tag ASC";
             using (SQLiteDataReader reader = command.ExecuteReader())
             {
                 while (reader.Read())
