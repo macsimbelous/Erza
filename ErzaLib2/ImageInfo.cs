@@ -49,66 +49,67 @@ namespace ErzaLib2
             }
             return sb.ToString();
         }
-        public void AddTag(string Tag)
+        public void AddTag(string tag)
         {
-            if ((Tag != null) && (Tag != String.Empty))
+            if (!string.IsNullOrEmpty(tag) && !this.Tags.Contains(tag))
             {
-                if (this.Tags.LastIndexOf(Tag) < 0)
+                this.Tags.Add(tag);
+            }
+        }
+        public void AddTag(long tag_id)
+        {
+            if (! !this.TagIDs.Contains(tag_id))
+            {
+                this.TagIDs.Add(tag_id);
+            }
+        }
+        public void AddTags(IEnumerable<string> tags)
+        {
+            if (tags == null) return;
+            foreach (string tag in tags)
+            {
+                if (!string.IsNullOrEmpty(tag) && !this.Tags.Contains(tag))
                 {
-                    this.Tags.Add(Tag);
+                    this.Tags.Add(tag);
                 }
             }
         }
-        public void AddTags(string[] Tags)
+
+        public void AddTagIDs(IEnumerable<long> tagIds)
         {
-            foreach (string tag in Tags)
+            if (tagIds == null) return;
+
+            foreach (long id in tagIds)
             {
-                if ((tag != null) && (tag != String.Empty))
+                if (id > 0 && !TagIDs.Contains(id))
                 {
-                    if (this.Tags.LastIndexOf(tag) < 0)
-                    {
-                        this.Tags.Add(tag);
-                    }
+                    TagIDs.Add(id);
                 }
             }
         }
-        public void AddTags(List<string> Tags)
+
+        public void AddStringOfTagIDs(string tagIDsString)
         {
-            foreach (string tag in Tags)
-            {
-                if ((tag != null) && (tag != String.Empty))
-                {
-                    if (this.Tags.LastIndexOf(tag) < 0)
-                    {
-                        this.Tags.Add(tag);
-                    }
-                }
-            }
+            if (string.IsNullOrWhiteSpace(tagIDsString)) return;
+
+            var parsedIds = tagIDsString
+                .Split('#', StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => long.TryParse(s, out long id) ? id : 0); // Невалидные строки станут нулями и отсеются в AddTagIDs
+
+            AddTagIDs(parsedIds);
         }
-        public void AddStringOfTags(string TagsString)
+
+
+        public void AddStringOfTags(string tagsString)
         {
-            string[] tags_array = TagsString.Split(' ');
-            foreach (string tag in tags_array)
-            {
-                if ((tag != null) && (tag != String.Empty))
-                {
-                    if (this.Tags.LastIndexOf(tag) < 0)
-                    {
-                        this.Tags.Add(tag);
-                    }
-                }
-            }
+            if (string.IsNullOrWhiteSpace(tagsString)) return;
+
+            string[] tagsArray = tagsString.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            AddTags(tagsArray);
         }
         public override string ToString()
         {
-            if (this.FilePath != String.Empty)
-            {
-                return FilePath.Substring(FilePath.LastIndexOf('\\') + 1);
-            }
-            else
-            {
-                return "No File!";
-            }
+            return Hash;
         }
         public static bool IsImageFile(string FilePath)
         {

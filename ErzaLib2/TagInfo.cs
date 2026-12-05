@@ -26,14 +26,20 @@ namespace ErzaLib2
         public long TagID;
         public long Count;
         public TagType Type;
-        public string? Tag;
+        public string Tag;
         public string? Localization;
         public string? Description;
-        public TagInfo()
+        public TagInfo(long TagID, long Count, TagType Type, string Tag)
         {
-            TagID = -1;
-            Count = 0;
-            Type = TagType.General;
+            this.TagID = TagID;
+            this.Count = Count;
+            this.Type = Type;
+            this.Tag = Tag;
+        }
+        public TagInfo(long TagID, long Count, TagType Type, string Tag, string? Localization, string? Description) : this(TagID, Count, Type, Tag)
+        {
+            this.Localization = Localization;
+            this.Description = Description;
         }
     }
     public enum TagType: long

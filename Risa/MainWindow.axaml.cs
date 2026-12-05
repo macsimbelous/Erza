@@ -200,6 +200,7 @@ public partial class MainWindow : Window
             autobox.Text = sb.ToString();
             option_comboBox.SelectedIndex = 0;
             SearchButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            RowsListBox.ScrollIntoView(0);
         }
         else
         {
@@ -231,7 +232,9 @@ public partial class MainWindow : Window
                 }
             }
             autobox.Text = sb.ToString();
+            option_comboBox.SelectedIndex = 0;
             SearchButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            RowsListBox.ScrollIntoView(0);
         }
         else
         {

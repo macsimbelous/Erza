@@ -691,22 +691,23 @@ namespace ErzaLib2
                     {
                         while (reader.Read())
                         {
-                            TagInfo tag = new TagInfo();
-                            tag.Tag = (string)reader["tag"];
-                            tag.TagID = (long)reader["tag_id"];
-                            tag.Count = (long)reader["count"];
+                            string tag = (string)reader["tag"];
+                            long tag_id = (long)reader["tag_id"];
+                            long count = (long)reader["count"];
+                            string? localization = null;
+                            string? description = null;
                             object o2 = reader["localization"];
                             if (o2 != DBNull.Value)
                             {
-                                tag.Localization = (string)o2;
+                                localization = (string)o2;
                             }
                             o2 = reader["description"];
                             if (o2 != DBNull.Value)
                             {
-                                tag.Description = (string)o2;
+                                description = (string)o2;
                             }
-                            tag.Type = (TagType)reader["type"];
-                            tags.Add(tag);
+                            TagType type = (TagType)reader["type"];
+                            tags.Add(new TagInfo(tag_id, count, type, tag, localization, description));
                         }
                     }
                 }
@@ -830,23 +831,23 @@ namespace ErzaLib2
                 {
                     while (reader.Read())
                     {
-                        TagInfo tag = new TagInfo();
-                        tag.Tag = (string)reader[0];
-                        tag.TagID = (long)reader[1];
-                        tag.Type = (TagType)reader[2];
-                        tag.Count = (long)reader[5];
-                        object o = reader[3];
-                        if (o != DBNull.Value)
+                        string tag = (string)reader["tag"];
+                        long tag_id = (long)reader["tag_id"];
+                        long count = (long)reader["count"];
+                        string? localization = null;
+                        string? description = null;
+                        object o2 = reader["localization"];
+                        if (o2 != DBNull.Value)
                         {
-                            tag.Localization = (string)o;
+                            localization = (string)o2;
                         }
-                        o = reader[4];
-                        if (o != DBNull.Value)
+                        o2 = reader["description"];
+                        if (o2 != DBNull.Value)
                         {
-                            tag.Description = (string)o;
+                            description = (string)o2;
                         }
-                        tag.Type = (TagType)reader[2];
-                        tags.Add(tag);
+                        TagType type = (TagType)reader["type"];
+                        tags.Add(new TagInfo(tag_id, count, type, tag, localization, description));
                     }
                     reader.Close();
                 }
@@ -878,6 +879,161 @@ namespace ErzaLib2
                 catch(Exception) { }
             }
             return tag_ids;
+        }
+        public static TagInfo? GetTagInfo(long TagID, SQLiteConnection Connection) {
+            string sql = "SELECT tag_id, count, type, tag, localization, description FROM tags WHERE tag_id = @tag_id";
+            using (SQLiteCommand command = new SQLiteCommand(sql, Connection))
+            {
+                command.Parameters.AddWithValue("tag_id", TagID);
+                object o = command.ExecuteScalar();
+                using (SQLiteDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string tag = (string)reader["tag"];
+                        long tag_id = (long)reader["tag_id"];
+                        long count = (long)reader["count"];
+                        string? localization = null;
+                        string? description = null;
+                        object o2 = reader["localization"];
+                        if (o2 != DBNull.Value)
+                        {
+                            localization = (string)o2;
+                        }
+                        o2 = reader["description"];
+                        if (o2 != DBNull.Value)
+                        {
+                            description = (string)o2;
+                        }
+                        TagType type = (TagType)reader["type"];
+                        return new TagInfo(tag_id, count, type, tag, localization, description);
+                    }
+                }
+            }
+            return null;
+        }
+        public static TagInfo? GetTagInfo(string Tag, SQLiteConnection Connection)
+        {
+            string sql = "SELECT tag_id, count, type, tag, localization, description FROM tags WHERE tag = @tag";
+            using (SQLiteCommand command = new SQLiteCommand(sql, Connection))
+            {
+                command.Parameters.AddWithValue("tag", Tag);
+                object o = command.ExecuteScalar();
+                using (SQLiteDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string tag = (string)reader["tag"];
+                        long tag_id = (long)reader["tag_id"];
+                        long count = (long)reader["count"];
+                        string? localization = null;
+                        string? description = null;
+                        object o2 = reader["localization"];
+                        if (o2 != DBNull.Value)
+                        {
+                            localization = (string)o2;
+                        }
+                        o2 = reader["description"];
+                        if (o2 != DBNull.Value)
+                        {
+                            description = (string)o2;
+                        }
+                        TagType type = (TagType)reader["type"];
+                        return new TagInfo(tag_id, count, type, tag, localization, description);
+                    }
+                }
+            }
+            return null;
+        }
+        public static List<TagInfo> GetTagInfo(List<long> TagIDs, SQLiteConnection Connection)
+        {
+            List<TagInfo> tags = new List<TagInfo>();
+            StringBuilder sql = new StringBuilder();
+            sql.Append("SELECT tag_id, count, type, tag, localization, description FROM tags WHERE tag_id IN (");
+            for (int i = 0; i < TagIDs.Count; i++)
+            {
+                if (i > 0) sql.Append(", ");
+                sql.Append("@tag_id");
+                sql.Append(i.ToString());
+            }
+            sql.Append(")");
+            using (SQLiteCommand command = new SQLiteCommand(sql.ToString(), Connection))
+            {
+                for (int i = 0; i < TagIDs.Count; i++)
+                {
+                    command.Parameters.AddWithValue("@tag_id" + i.ToString(), TagIDs[i]);
+                }
+                using (SQLiteDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string tag = (string)reader["tag"];
+                        long tag_id = (long)reader["tag_id"];
+                        long count = (long)reader["count"];
+                        string? localization = null;
+                        string? description = null;
+                        object o2 = reader["localization"];
+                        if (o2 != DBNull.Value)
+                        {
+                            localization = (string)o2;
+                        }
+                        o2 = reader["description"];
+                        if (o2 != DBNull.Value)
+                        {
+                            description = (string)o2;
+                        }
+                        TagType type = (TagType)reader["type"];
+                        tags.Add(new TagInfo(tag_id, count, type, tag, localization, description));
+                    }
+                    reader.Close();
+                }
+            }
+            return tags;
+        }
+        public static List<TagInfo> GetTagInfo(List<string> Tags, SQLiteConnection Connection)
+        {
+            List<TagInfo> tags = new List<TagInfo>();
+            StringBuilder sql = new StringBuilder();
+            sql.Append("SELECT tag_id, count, type, tag, localization, description FROM tags WHERE tag IN (");
+            for (int i = 0; i < Tags.Count; i++)
+            {
+                if (i > 0) sql.Append(", ");
+                sql.Append("@tag");
+                sql.Append(i.ToString());
+            }
+            sql.Append(")");
+            using (SQLiteCommand command = new SQLiteCommand(sql.ToString(), Connection))
+            {
+                for (int i = 0; i < Tags.Count; i++)
+                {
+                    command.Parameters.AddWithValue("@tag_id" + i.ToString(), Tags[i]);
+                }
+                using (SQLiteDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string tag = (string)reader["tag"];
+                        long tag_id = (long)reader["tag_id"];
+                        long count = (long)reader["count"];
+                        string? localization = null;
+                        string? description = null;
+                        object o2 = reader["localization"];
+                        if (o2 != DBNull.Value)
+                        {
+                            localization = (string)o2;
+                        }
+                        o2 = reader["description"];
+                        if (o2 != DBNull.Value)
+                        {
+                            description = (string)o2;
+                        }
+                        TagType type = (TagType)reader["type"];
+                        tags.Add(new TagInfo(tag_id, count, type, tag, localization, description));
+                    }
+                    reader.Close();
+                }
+            }
+            return tags;
         }
     }
 }
