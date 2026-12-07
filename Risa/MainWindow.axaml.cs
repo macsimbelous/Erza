@@ -206,7 +206,7 @@ public partial class MainWindow : Window
         {
             MainViewModel vm = (MainViewModel)DataContext;
             int result = (int)Math.Ceiling((double)win.Index / (double)vm.ColumnsCount);
-            RowsListBox.ScrollIntoView(result);
+            RowsListBox.ScrollIntoView(result - 1);
         }
     }
     private async void OnOpenMenuItemClick(object? sender, RoutedEventArgs e)
@@ -240,7 +240,7 @@ public partial class MainWindow : Window
         {
             MainViewModel vm = (MainViewModel)DataContext;
             int result = (int)Math.Ceiling((double)win.Index / (double)vm.ColumnsCount);
-            RowsListBox.ScrollIntoView(result);
+            RowsListBox.ScrollIntoView(result - 1);
         }
     }
     private async void OnOpenInFullScreenMenuItemClick(object? sender, RoutedEventArgs e)
@@ -252,7 +252,7 @@ public partial class MainWindow : Window
         await win.ShowDialog(this);
         MainViewModel vm = (MainViewModel)DataContext;
         int result = (int)Math.Ceiling((double)win.Index / (double)vm.ColumnsCount);
-        RowsListBox.ScrollIntoView(result);
+        RowsListBox.ScrollIntoView(result - 1);
     }
     private async void OnRemoveMenuItemClick(object? sender, RoutedEventArgs e)
     {
