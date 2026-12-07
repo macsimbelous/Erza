@@ -23,7 +23,7 @@ namespace ErzaLib2
 {
     public class ErzaDB
     {
-        public static void LoadImageToErza(ImageInfo Image, SQLiteConnection Connection)
+        public static void LoadImageToErza(ImageInfo Image, IEnumerable<string> Tags, SQLiteConnection Connection)
         {
             List<long> tag_ids = new List<long>();
             ImageInfo? temp_image = GetImageWithOutTags(Image.Hash, Connection);
@@ -35,7 +35,7 @@ namespace ErzaLib2
             {
                 if (temp_image.Deleted != true)
                 {
-                    foreach (string tag in Image.Tags)
+                    foreach (string tag in Tags)
                     {
                         long t = GetTagID(tag, Connection);
                         if (t >= 0)
@@ -48,7 +48,7 @@ namespace ErzaLib2
                             tag_ids.Add(GetTagID(tag, Connection));
                         }
                     }
-                    tag_ids = tag_ids.Except(GetTagsByImageIDToTagIDs(temp_image.ImageID, Connection)).ToList();
+                    tag_ids = tag_ids.Except(GetTagIDsByImageID(temp_image.ImageID, Connection)).ToList();
                     if (tag_ids.Count > 0)
                     {
                         AddTagsToImage(temp_image.ImageID, tag_ids, Connection);
@@ -82,23 +82,9 @@ namespace ErzaLib2
                 {
                     insert_command.Parameters.AddWithValue("phash", Image.PHash);
                 }
-                if (Image.Tags != null && Image.Tags.Count > 0)
+                if (Image.TagIDs != null && Image.TagIDs.Count > 0)
                 {
-                    List<long> tagids = new List<long>();
-                    foreach (string tag in Image.Tags)
-                    {
-                        long t = GetTagID(tag, Connection);
-                        if (t >= 0)
-                        {
-                            tagids.Add(t);
-                        }
-                        else
-                        {
-                            AddTag(tag, Connection);
-                            tagids.Add(GetTagID(tag, Connection));
-                        }
-                    }
-                    insert_command.Parameters.AddWithValue("tags", GetStringOfTagIDs(tagids));
+                    insert_command.Parameters.AddWithValue("tags", GetStringOfTagIDs(Image.TagIDs));
                 }
                 else
                 {
@@ -158,44 +144,51 @@ namespace ErzaLib2
             {
                 command.Parameters.AddWithValue("hash", Hash);
                 object o = command.ExecuteScalar();
-                if (o == null || o == DBNull.Value)
+                if (o != null && o != DBNull.Value)
                 {
-                    return -1;
+                    return Convert.ToInt64(o);
                 }
                 else
                 {
-                    return Convert.ToInt64(o);
+                    return -1;
                 }
             }
         }
         public static ImageInfo? GetImageWithOutTags(string? Hash, SQLiteConnection Connection)
         {
-            string sql = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash FROM images WHERE hash = @hash";
+            string sql = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash, tags FROM images WHERE hash = @hash";
             using (SQLiteCommand command = new SQLiteCommand(sql, Connection))
             {
                 command.Parameters.AddWithValue("hash", Hash);
                 SQLiteDataReader reader = command.ExecuteReader();
                 if (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Hash = (string)reader["hash"];
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
+                    }
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ParseStringOfTagIDs((string)o);
                     }
                     reader.Close();
-                    return image;
+                    return new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids);
                 }
                 else
                 {
@@ -206,32 +199,39 @@ namespace ErzaLib2
         }
         public static ImageInfo? GetImageWithOutTags(long ImageID, SQLiteConnection Connection)
         {
-            string sql = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash FROM images WHERE image_id = @image_id";
+            string sql = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash, tags FROM images WHERE image_id = @image_id";
             using (SQLiteCommand command = new SQLiteCommand(sql, Connection))
             {
                 command.Parameters.AddWithValue("image_id", ImageID);
                 SQLiteDataReader reader = command.ExecuteReader();
                 if (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Hash = (string)reader["hash"];
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
+                    }
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ParseStringOfTagIDs((string)o);
                     }
                     reader.Close();
-                    return image;
+                    return new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids);
                 }
                 else
                 {
@@ -242,15 +242,17 @@ namespace ErzaLib2
         }
         public static void UpdateImage(ImageInfo Image, SQLiteConnection Connection)
         {
+            Image.AddTagIDs(GetTagIDsByImageID(Image.ImageID, Connection));
             using (SQLiteCommand update_command = new SQLiteCommand(Connection))
             {
-                update_command.CommandText = "UPDATE images SET deleted = @deleted, width = @width, height = @height, file_path = @file_path, favorited = @favorited WHERE hash = @hash";
+                update_command.CommandText = "UPDATE images SET deleted = @deleted, width = @width, height = @height, file_path = @file_path, favorited = @favorited, @tags = tags WHERE hash = @hash";
                 update_command.Parameters.AddWithValue("hash", Image.Hash);
                 update_command.Parameters.AddWithValue("width", Image.Width);
                 update_command.Parameters.AddWithValue("height", Image.Height);
                 update_command.Parameters.AddWithValue("file_path", Image.FilePath);
                 update_command.Parameters.AddWithValue("deleted", Image.Deleted);
                 update_command.Parameters.AddWithValue("favorited", Image.Favorited);
+                update_command.Parameters.AddWithValue("tags", Image.GetStringOfTagIDs());
                 update_command.ExecuteNonQuery();
             }
         }
@@ -391,44 +393,51 @@ namespace ErzaLib2
             {
                 command.Parameters.AddWithValue("tag", Tag);
                 object o = command.ExecuteScalar();
-                if (o == null || o == DBNull.Value)
+                if (o != null && o != DBNull.Value)
                 {
-                    return -1;
+                    return System.Convert.ToInt64(o);
                 }
                 else
                 {
-                    return System.Convert.ToInt64(o);
+                    return -1;
                 }
             }
         }
         public static List<ImageInfo> GetImagesByTag(string Tag, SQLiteConnection Connection)
         {
             List<ImageInfo> imgs = new List<ImageInfo>();
-            string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND tags LIKE '%#' || (SELECT tag_id FROM tags WHERE tag = @tag) || '#%'";
+            string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND tags LIKE '%#' || (SELECT tag_id FROM tags WHERE tag = @tag) || '#%'";
             using (SQLiteCommand command = new SQLiteCommand(sql, Connection))
             {
                 command.Parameters.AddWithValue("tag", Tag);
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Hash = (string)reader["hash"];
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    imgs.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ParseStringOfTagIDs((string)o);
+                    }
+                    imgs.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
                 return imgs;
@@ -437,31 +446,38 @@ namespace ErzaLib2
         public static List<ImageInfo> GetImagesByTag(long TagID, SQLiteConnection Connection)
         {
             List<ImageInfo> imgs = new List<ImageInfo>();
-            string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND tags LIKE '%#' || @tag_id || '#%'";
+            string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND tags LIKE '%#' || @tag_id || '#%'";
             using (SQLiteCommand command = new SQLiteCommand(sql, Connection))
             {
                 command.Parameters.AddWithValue("tag_id", TagID);
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Hash = (string)reader["hash"];
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    imgs.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ParseStringOfTagIDs((string)o);
+                    }
+                    imgs.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
                 return imgs;
@@ -482,7 +498,7 @@ namespace ErzaLib2
             }
             List<ImageInfo> imgs = new List<ImageInfo>();
             StringBuilder sql = new StringBuilder();
-            sql.Append("SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND (");
+            sql.Append("SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND (");
             for(int i = 0; i < tagids.Count; i++)
             {
                 if (i > 0) sql.Append(" OR ");
@@ -494,24 +510,31 @@ namespace ErzaLib2
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Hash = (string)reader["hash"];
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    imgs.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ParseStringOfTagIDs((string)o);
+                    }
+                    imgs.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
                 return imgs;
@@ -522,35 +545,42 @@ namespace ErzaLib2
             List<ImageInfo> imgs = new List<ImageInfo>();
             string sql;
             if (WithOutFilePath) {
-                sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0;";
+                sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0;";
             }
             else
             {
-                sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL;";
+                sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL;";
             }
             using (SQLiteCommand command = new SQLiteCommand(sql, Connection))
             {
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Hash = (string)reader["hash"];
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    imgs.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ParseStringOfTagIDs((string)o);
+                    }
+                    imgs.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
                 return imgs;
@@ -585,7 +615,7 @@ namespace ErzaLib2
             if (Or)
             {
                 StringBuilder sql = new StringBuilder();
-                sql.Append("SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND (");
+                sql.Append("SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND (");
                 for (int i = 0; i < tagids.Count; i++)
                 {
                     if (i > 0) sql.Append(" OR ");
@@ -597,24 +627,31 @@ namespace ErzaLib2
                     SQLiteDataReader reader = command.ExecuteReader();
                     while (reader.Read())
                     {
-                        ImageInfo image = new ImageInfo();
-                        image.ImageID = (long)reader["image_id"];
-                        image.Hash = (string)reader["hash"];
-                        image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                        image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                        image.Width = Convert.ToInt32(reader["width"]);
-                        image.Height = Convert.ToInt32(reader["height"]);
+                        long imageID = (long)reader["image_id"];
+                        string hash = (string)reader["hash"];
+                        bool deleted = Convert.ToBoolean(reader["deleted"]);
+                        bool favorited = Convert.ToBoolean(reader["favorited"]);
+                        int width = Convert.ToInt32(reader["width"]);
+                        int height = Convert.ToInt32(reader["height"]);
+                        string? file_path = null;
+                        byte[]? phash = null;
+                        List<long> tag_ids = new List<long>();
                         object o = reader["file_path"];
-                        if (o != DBNull.Value)
+                        if (o != null && o != DBNull.Value)
                         {
-                            image.FilePath = (string)o;
+                            file_path = (string)o;
                         }
                         o = reader["phash"];
-                        if (o != DBNull.Value)
+                        if (o != null && o != DBNull.Value)
                         {
-                            image.PHash = (byte[])o;
+                            phash = (byte[])o;
                         }
-                        imgs.Add(image);
+                        o = reader["tags"];
+                        if (o != null && o != DBNull.Value)
+                        {
+                            tag_ids = ParseStringOfTagIDs((string)o);
+                        }
+                        imgs.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                     }
                     reader.Close();
                 }
@@ -622,7 +659,7 @@ namespace ErzaLib2
             else
             {
                 StringBuilder sql = new StringBuilder();
-                sql.Append("SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND (");
+                sql.Append("SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND (");
                 for (int i = 0; i < tagids.Count; i++)
                 {
                     if (i > 0) sql.Append(" AND ");
@@ -634,24 +671,31 @@ namespace ErzaLib2
                     SQLiteDataReader reader = command.ExecuteReader();
                     while (reader.Read())
                     {
-                        ImageInfo image = new ImageInfo();
-                        image.ImageID = (long)reader["image_id"];
-                        image.Hash = (string)reader["hash"];
-                        image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                        image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                        image.Width = Convert.ToInt32(reader["width"]);
-                        image.Height = Convert.ToInt32(reader["height"]);
+                        long imageID = (long)reader["image_id"];
+                        string hash = (string)reader["hash"];
+                        bool deleted = Convert.ToBoolean(reader["deleted"]);
+                        bool favorited = Convert.ToBoolean(reader["favorited"]);
+                        int width = Convert.ToInt32(reader["width"]);
+                        int height = Convert.ToInt32(reader["height"]);
+                        string? file_path = null;
+                        byte[]? phash = null;
+                        List<long> tag_ids = new List<long>();
                         object o = reader["file_path"];
-                        if (o != DBNull.Value)
+                        if (o != null && o != DBNull.Value)
                         {
-                            image.FilePath = (string)o;
+                            file_path = (string)o;
                         }
                         o = reader["phash"];
-                        if (o != DBNull.Value)
+                        if (o != null && o != DBNull.Value)
                         {
-                            image.PHash = (byte[])o;
+                            phash = (byte[])o;
                         }
-                        imgs.Add(image);
+                        o = reader["tags"];
+                        if (o != null && o != DBNull.Value)
+                        {
+                            tag_ids = ParseStringOfTagIDs((string)o);
+                        }
+                        imgs.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                     }
                     reader.Close();
                 }
@@ -661,7 +705,7 @@ namespace ErzaLib2
         public static List<string> GetTagsByImageIDToString(long ImageID, SQLiteConnection Connection)
         {
             List<string> tags = new List<string>();
-            List<long> tagids = GetTagsByImageIDToTagIDs(ImageID, Connection);
+            List<long> tagids = GetTagIDsByImageID(ImageID, Connection);
             foreach (long tagid in tagids)
             {
                 using (SQLiteCommand command = new SQLiteCommand(Connection))
@@ -680,7 +724,7 @@ namespace ErzaLib2
         public static List<TagInfo> GetTagsByImageID(long ImageID, SQLiteConnection Connection)
         {
             List<TagInfo> tags = new List<TagInfo>();
-            List<long> tagids = GetTagsByImageIDToTagIDs(ImageID, Connection);
+            List<long> tagids = GetTagIDsByImageID(ImageID, Connection);
             foreach (long tagid in tagids)
             {
                 using (SQLiteCommand command = new SQLiteCommand(Connection))
@@ -696,15 +740,15 @@ namespace ErzaLib2
                             long count = (long)reader["count"];
                             string? localization = null;
                             string? description = null;
-                            object o2 = reader["localization"];
-                            if (o2 != DBNull.Value)
+                            object o = reader["localization"];
+                            if (o != null && o != DBNull.Value)
                             {
-                                localization = (string)o2;
+                                localization = (string)o;
                             }
-                            o2 = reader["description"];
-                            if (o2 != DBNull.Value)
+                            o = reader["description"];
+                            if (o != null && o != DBNull.Value)
                             {
-                                description = (string)o2;
+                                description = (string)o;
                             }
                             TagType type = (TagType)reader["type"];
                             tags.Add(new TagInfo(tag_id, count, type, tag, localization, description));
@@ -714,7 +758,7 @@ namespace ErzaLib2
             }
             return tags;
         }
-        public static List<long> GetTagsByImageIDToTagIDs(long ImageID, SQLiteConnection Connection)
+        public static List<long> GetTagIDsByImageID(long ImageID, SQLiteConnection Connection)
         {
             List<long> tags = new List<long>();
             using (SQLiteCommand command = new SQLiteCommand(Connection))
@@ -729,7 +773,7 @@ namespace ErzaLib2
             }
             return tags;
         }
-        public static List<string> GetAllTags(SQLiteConnection Connection)
+        public static List<string> GetAllTagsToStrings(SQLiteConnection Connection)
         {
             List<string> tags = new List<string>();
             using (SQLiteCommand command = new SQLiteCommand(Connection))
@@ -740,6 +784,38 @@ namespace ErzaLib2
                     while (reader.Read())
                     {
                         tags.Add(reader.GetString(0));
+                    }
+                }
+            }
+            return tags;
+        }
+        public static List<TagInfo> GetAllTags(SQLiteConnection Connection)
+        {
+            List<TagInfo> tags = new List<TagInfo>();
+            using (SQLiteCommand command = new SQLiteCommand(Connection))
+            {
+                command.CommandText = "SELECT tag_id, count, type, tag, localization, description FROM tags";
+                using (SQLiteDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string tag = (string)reader["tag"];
+                        long tag_id = (long)reader["tag_id"];
+                        long count = (long)reader["count"];
+                        string? localization = null;
+                        string? description = null;
+                        object o = reader["localization"];
+                        if (o != null && o != DBNull.Value)
+                        {
+                            localization = (string)o;
+                        }
+                        o = reader["description"];
+                        if (o != null && o != DBNull.Value)
+                        {
+                            description = (string)o;
+                        }
+                        TagType type = (TagType)reader["type"];
+                        tags.Add(new TagInfo(tag_id, count, type, tag, localization, description));
                     }
                 }
             }
@@ -799,13 +875,13 @@ namespace ErzaLib2
                 command.Parameters.AddWithValue("tag", Tag);
                 command.Connection = Connection;
                 object o = command.ExecuteScalar();
-                if (o == null || o == DBNull.Value)
+                if (o != null && o != DBNull.Value)
                 {
-                    return 0;
+                    return System.Convert.ToInt64(o);
                 }
                 else
                 {
-                    return System.Convert.ToInt64(o);
+                    return 0;
                 }
             }
         }
@@ -836,15 +912,15 @@ namespace ErzaLib2
                         long count = (long)reader["count"];
                         string? localization = null;
                         string? description = null;
-                        object o2 = reader["localization"];
-                        if (o2 != DBNull.Value)
+                        object o = reader["localization"];
+                        if (o != null && o != DBNull.Value)
                         {
-                            localization = (string)o2;
+                            localization = (string)o;
                         }
-                        o2 = reader["description"];
-                        if (o2 != DBNull.Value)
+                        o = reader["description"];
+                        if (o != null && o != DBNull.Value)
                         {
-                            description = (string)o2;
+                            description = (string)o;
                         }
                         TagType type = (TagType)reader["type"];
                         tags.Add(new TagInfo(tag_id, count, type, tag, localization, description));
@@ -865,18 +941,20 @@ namespace ErzaLib2
             }
             return sb.ToString();
         }
-        public static List<long> ParseStringOfTagIDs(string StringTagIDs) 
+        public static List<long> ParseStringOfTagIDs(string tagIDsString) 
         {
             List<long> tag_ids = new List<long>();
-            string[] tags = StringTagIDs.Split('#');
-            foreach (string tag_id in tags)
+            if (string.IsNullOrWhiteSpace(tagIDsString)) return tag_ids;
+
+            var parsedIds = tagIDsString
+                .Split('#', StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => long.TryParse(s, out long id) ? id : 0);
+            foreach (long id in parsedIds)
             {
-                try
+                if (id > 0 && !tag_ids.Contains(id))
                 {
-                    if (String.IsNullOrEmpty(tag_id)) continue;
-                    tag_ids.Add(long.Parse(tag_id));
+                    tag_ids.Add(id);
                 }
-                catch(Exception) { }
             }
             return tag_ids;
         }
@@ -896,12 +974,12 @@ namespace ErzaLib2
                         string? localization = null;
                         string? description = null;
                         object o2 = reader["localization"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             localization = (string)o2;
                         }
                         o2 = reader["description"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             description = (string)o2;
                         }
@@ -929,12 +1007,12 @@ namespace ErzaLib2
                         string? localization = null;
                         string? description = null;
                         object o2 = reader["localization"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             localization = (string)o2;
                         }
                         o2 = reader["description"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             description = (string)o2;
                         }
@@ -973,12 +1051,12 @@ namespace ErzaLib2
                         string? localization = null;
                         string? description = null;
                         object o2 = reader["localization"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             localization = (string)o2;
                         }
                         o2 = reader["description"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             description = (string)o2;
                         }
@@ -1018,12 +1096,12 @@ namespace ErzaLib2
                         string? localization = null;
                         string? description = null;
                         object o2 = reader["localization"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             localization = (string)o2;
                         }
                         o2 = reader["description"];
-                        if (o2 != DBNull.Value)
+                        if (o2 != null && o2 != DBNull.Value)
                         {
                             description = (string)o2;
                         }

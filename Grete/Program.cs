@@ -37,13 +37,12 @@ namespace Grete
             connection.Open();
             using (SQLiteCommand command = new SQLiteCommand(connection))
             {
-                command.CommandText = "SELECT image_id, file_path FROM images WHERE phash IS NULL AND file_path IS NOT NULL;";
+                command.CommandText = "SELECT image_id, file_path, hash FROM images WHERE phash IS NULL AND file_path IS NOT NULL;";
                 using (SQLiteDataReader reader = command.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        ImageInfo image = new ImageInfo();
-                        image.ImageID = (long)reader["image_id"];
+                        ImageInfo image = new ImageInfo((long)reader["image_id"], (string)reader["hash"]);
                         object o = reader["file_path"];
                         if (o != DBNull.Value)
                         {

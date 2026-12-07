@@ -22,40 +22,29 @@ namespace ErzaLib2
 {
     public class ImageInfo
     {
-        public bool Deleted = false;
-        public bool Favorited = false;
-        public long ImageID = -1;
-        public string? Hash = null;
-        public string? FilePath = null;
-        public int Width = 0;
-        public int Height = 0;
+        public bool Deleted;
+        public bool Favorited;
+        public long ImageID;
+        public string Hash;
+        public string? FilePath;
         public byte[]? PHash;
-        public List<string> Tags = new List<string>();
-        public List<long> TagIDs = new List<long>();
-        public string GetStringOfTags()
+        public int Width;
+        public int Height;
+        public List<long> TagIDs;
+        public ImageInfo(long imageID, string hash, bool deleted, bool favorited, string? filePath, byte[]? pHash, int width, int height, List<long> tagIDs)
         {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < this.Tags.Count; i++)
-            {
-                if (i == 0)
-                {
-                    sb.Append(this.Tags[i]);
-                }
-                else
-                {
-                    sb.Append(' ');
-                    sb.Append(this.Tags[i]);
-                }
-            }
-            return sb.ToString();
+            Deleted = deleted;
+            Favorited = favorited;
+            ImageID = imageID;
+            Hash = hash;
+            FilePath = filePath;
+            PHash = pHash;
+            Width = width;
+            Height = height;
+            TagIDs = tagIDs;
         }
-        public void AddTag(string tag)
-        {
-            if (!string.IsNullOrEmpty(tag) && !this.Tags.Contains(tag))
-            {
-                this.Tags.Add(tag);
-            }
-        }
+        public ImageInfo(long  imageID, string hash, bool deleted, bool favorited): this(imageID, hash, deleted, favorited, null, null, 0, 0, new List<long>()) { }
+        public ImageInfo(long imageID, string hash) : this(imageID, hash, false, false) { }
         public void AddTag(long tag_id)
         {
             if (! !this.TagIDs.Contains(tag_id))
@@ -63,18 +52,6 @@ namespace ErzaLib2
                 this.TagIDs.Add(tag_id);
             }
         }
-        public void AddTags(IEnumerable<string> tags)
-        {
-            if (tags == null) return;
-            foreach (string tag in tags)
-            {
-                if (!string.IsNullOrEmpty(tag) && !this.Tags.Contains(tag))
-                {
-                    this.Tags.Add(tag);
-                }
-            }
-        }
-
         public void AddTagIDs(IEnumerable<long> tagIds)
         {
             if (tagIds == null) return;
@@ -87,7 +64,6 @@ namespace ErzaLib2
                 }
             }
         }
-
         public void AddStringOfTagIDs(string tagIDsString)
         {
             if (string.IsNullOrWhiteSpace(tagIDsString)) return;
@@ -98,14 +74,16 @@ namespace ErzaLib2
 
             AddTagIDs(parsedIds);
         }
-
-
-        public void AddStringOfTags(string tagsString)
+        public string GetStringOfTagIDs()
         {
-            if (string.IsNullOrWhiteSpace(tagsString)) return;
-
-            string[] tagsArray = tagsString.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            AddTags(tagsArray);
+            StringBuilder sb = new StringBuilder();
+            sb.Append("#");
+            foreach (long tag_id in TagIDs)
+            {
+                sb.Append(tag_id.ToString());
+                sb.Append("#");
+            }
+            return sb.ToString();
         }
         public override string ToString()
         {

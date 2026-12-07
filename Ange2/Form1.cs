@@ -26,7 +26,6 @@ using System.Drawing.Drawing2D;
 using System.Data.SQLite;
 using System.IO;
 using ErzaLib2;
-using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using Manina.Windows.Forms;
@@ -132,17 +131,17 @@ namespace Ange
                 imageListView2.SuspendLayout();
                 int index = this.imageListView2.SelectedItems[0].Index;
                 FullScreenForm form = new FullScreenForm();
-                form.Result = new List<ImageInfo>();
+                form.Result = new List<ImageInfoAnge>();
                 foreach (ImageListViewItem item in this.imageListView2.Items)
                 {
-                    form.Result.Add((ImageInfo)item.VirtualItemKey);
+                    form.Result.Add((ImageInfoAnge)item.VirtualItemKey);
                 }
                 form.Index = index;
                 form.ShowDialog();
                 if (form.ResultChanged)
                 {
                     imageListView2.Items.Clear();
-                    foreach (ImageInfo img in form.Result)
+                    foreach (ImageInfoAnge img in form.Result)
                     {
                         imageListView2.Items.Add(img, img.Hash, adaptor);
                     }
@@ -155,10 +154,10 @@ namespace Ange
         private void slideshowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             SlideShowForm form = new SlideShowForm();
-            form.Result = new List<ImageInfo>();
+            form.Result = new List<ImageInfoAnge>();
             foreach (ImageListViewItem item in this.imageListView2.Items)
             {
-                form.Result.Add((ImageInfo)item.VirtualItemKey);
+                form.Result.Add((ImageInfoAnge)item.VirtualItemKey);
             }
             form.Index = this.imageListView2.SelectedItems[0].Index;
             form.ShowDialog();
@@ -169,7 +168,7 @@ namespace Ange
             {
                 foreach (ImageListViewItem item in this.imageListView2.SelectedItems)
                 {
-                    ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                    ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                     string dest_path = "E:\\Wallpapers\\" + Path.GetFileName(img.FilePath);
                     try
                     {
@@ -217,7 +216,7 @@ namespace Ange
         {
             if (this.imageListView2.SelectedItems.Count > 0)
             {
-                Clipboard.SetText(((ImageInfo)this.imageListView2.SelectedItems[0].VirtualItemKey).Hash);
+                Clipboard.SetText(((ImageInfoAnge)this.imageListView2.SelectedItems[0].VirtualItemKey).Hash);
             }
         }
         private void copytodirToolStripMenuItem_Click(object sender, EventArgs e)
@@ -228,7 +227,7 @@ namespace Ange
                 {
                     foreach (ImageListViewItem item in this.imageListView2.SelectedItems)
                     {
-                        ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                        ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                         string dest_path = this.folderBrowserDialog1.SelectedPath + "\\" + Path.GetFileName(img.FilePath);
                         try
                         {
@@ -274,7 +273,7 @@ namespace Ange
             foreach (ImageListViewItem item in this.imageListView2.SelectedItems)
             {
                 selitems.Add(item);
-                ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                 ErzaDB.DeleteImage(img.ImageID, Erza);
                 RecybleBin.Send(img.FilePath);
             }
@@ -290,7 +289,7 @@ namespace Ange
         {
             if (this.imageListView2.SelectedItems.Count > 0)
             {
-                ImageInfo img = (ImageInfo)this.imageListView2.SelectedItems[0].VirtualItemKey;
+                ImageInfoAnge img = (ImageInfoAnge)this.imageListView2.SelectedItems[0].VirtualItemKey;
                 //System.Diagnostics.Process.Start(img.FilePath);
                 Process.Start(new ProcessStartInfo(img.FilePath) { UseShellExecute = true });
             }
@@ -302,7 +301,7 @@ namespace Ange
             {
                 foreach (ImageListViewItem item in this.imageListView2.Items)
                 {
-                    ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                    ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                     File.Move(img.FilePath, this.folderBrowserDialog1.SelectedPath + "\\" + Path.GetFileName(img.FilePath));
                 }
             }
@@ -313,7 +312,7 @@ namespace Ange
             {
                 foreach (ImageListViewItem item in this.imageListView2.Items)
                 {
-                    ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                    ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                     File.Copy(img.FilePath, this.folderBrowserDialog1.SelectedPath + "\\" + Path.GetFileName(img.FilePath));
                 }
             }
@@ -328,10 +327,10 @@ namespace Ange
             {
                 int index = this.imageListView2.SelectedItems[0].Index;
                 ViewImageForm form = new ViewImageForm();
-                form.Result = new List<ImageInfo>();
+                form.Result = new List<ImageInfoAnge>();
                 foreach (ImageListViewItem item in this.imageListView2.Items)
                 {
-                    form.Result.Add((ImageInfo)item.VirtualItemKey);
+                    form.Result.Add((ImageInfoAnge)item.VirtualItemKey);
                 }
                 form.Index = index;
                 form.Erza = Form1.Erza;
@@ -361,7 +360,7 @@ namespace Ange
                     {
                         imageListView2.SuspendLayout();
                         imageListView2.Items.Clear();
-                        foreach (ImageInfo img in form.Result)
+                        foreach (ImageInfoAnge img in form.Result)
                         {
                             imageListView2.Items.Add(img, img.Hash, adaptor);
                         }
@@ -389,7 +388,7 @@ namespace Ange
                 myEncoderParameters.Param[0] = myEncoderParameter;
                 foreach (ImageListViewItem item in this.imageListView2.SelectedItems)
                 {
-                    ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                    ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                     using (Bitmap preview = CreateThumbnail(img.FilePath, PreviewWidth, PreviewHeight))
                     {
                         if (preview != null)
@@ -567,14 +566,14 @@ namespace Ange
         {
             public override Image GetThumbnail(object key, Size size, UseEmbeddedThumbnails useEmbeddedThumbnails, bool useExifOrientation)
             {
-                ImageInfo img = (ImageInfo)key;
+                ImageInfoAnge img = (ImageInfoAnge)key;
                 //return GetPreview(img.Hash);
                 Image prev = null;
                 try
                 {
                     prev = Image.FromFile(PreviewPath + "\\" + img.Hash[0] + "\\" + img.Hash[1] + "\\" + img.Hash + ".jpg");
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     prev = null;
                 }
@@ -582,12 +581,12 @@ namespace Ange
             }
             public override string GetUniqueIdentifier(object key, Size size, UseEmbeddedThumbnails useEmbeddedThumbnails, bool useExifOrientation)
             {
-                ImageInfo img = (ImageInfo)key;
+                ImageInfoAnge img = (ImageInfoAnge)key;
                 return img.Hash;
             }
             public override string GetSourceImage(object key)
             {
-                ImageInfo img = (ImageInfo)key;
+                ImageInfoAnge img = (ImageInfoAnge)key;
                 return img.FilePath;
             }
             /// <summary>
@@ -597,7 +596,7 @@ namespace Ange
             /// <returns>An array of tuples containing item details or null if an error occurs.</returns>
             public override Utility.Tuple<ColumnType, string, object>[] GetDetails(object key)
             {
-                ImageInfo img = (ImageInfo)key;
+                ImageInfoAnge img = (ImageInfoAnge)key;
                 List<Utility.Tuple<ColumnType, string, object>> details = new List<Utility.Tuple<ColumnType, string, object>>();
                 // Get file info
                 //details.Add(new Utility.Tuple<ColumnType, string, object>(ColumnType.DateCreated, string.Empty, string.Empty));
@@ -625,7 +624,7 @@ namespace Ange
                     }
                     details.Add(new Utility.Tuple<ColumnType, string, object>(ColumnType.UserComment, string.Empty, sb.ToString()));
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     details.Add(new Utility.Tuple<ColumnType, string, object>(ColumnType.UserComment, string.Empty, string.Empty));
                 }
@@ -644,10 +643,10 @@ namespace Ange
         private void slide_show_button_Click(object sender, EventArgs e)
         {
             SlideShowForm form = new SlideShowForm();
-            form.Result = new List<ImageInfo>();
+            form.Result = new List<ImageInfoAnge>();
             foreach (ImageListViewItem item in this.imageListView2.Items)
             {
-                form.Result.Add((ImageInfo)item.VirtualItemKey);
+                form.Result.Add((ImageInfoAnge)item.VirtualItemKey);
             }
             form.Index = 0;
             if (MessageBox.Show("Выводить слайды в случайном порядке?", "Слайдшоу", MessageBoxButtons.YesNoCancel) == DialogResult.Yes)
@@ -669,7 +668,7 @@ namespace Ange
                 List<ImageInfo> Result = ErzaDB.GetAllImages(false, Form1.Erza);
                 foreach (ImageInfo img in Result)
                 {
-                    imageListView2.Items.Add(img, img.Hash, adaptor);
+                    imageListView2.Items.Add(new ImageInfoAnge(img.ImageID, img.Hash, img.Deleted, img.Favorited, img.FilePath, img.PHash, img.Width, img.Height, img.TagIDs), img.Hash, adaptor);
                 }
                 imageListView2.ResumeLayout();
                 imageListView2.EnsureVisible(0);
@@ -694,7 +693,7 @@ namespace Ange
                     List<ImageInfo> Result = ErzaDB.GetImagesByTags(new List<string>(tags), false, Form1.Erza);
                     foreach (ImageInfo img in Result)
                     {
-                        imageListView2.Items.Add(img, img.Hash, adaptor);
+                        imageListView2.Items.Add(new ImageInfoAnge(img.ImageID, img.Hash, img.Deleted, img.Favorited, img.FilePath, img.PHash, img.Width, img.Height, img.TagIDs), img.Hash, adaptor);
                     }
                 }
                 else
@@ -710,7 +709,7 @@ namespace Ange
                     }
                     foreach (ImageInfo img in Result)
                     {
-                        imageListView2.Items.Add(img, img.Hash, adaptor);
+                        imageListView2.Items.Add(new ImageInfoAnge(img.ImageID, img.Hash, img.Deleted, img.Favorited, img.FilePath, img.PHash, img.Width, img.Height, img.TagIDs), img.Hash, adaptor);
                     }
                 }
                 imageListView2.ResumeLayout();
@@ -736,7 +735,7 @@ namespace Ange
                     List<ImageInfo> Result = ErzaDB.GetImagesByTags(new List<string>(tags), true, Form1.Erza);
                     foreach (ImageInfo img in Result)
                     {
-                        imageListView2.Items.Add(img, img.Hash, adaptor);
+                        imageListView2.Items.Add(new ImageInfoAnge(img.ImageID, img.Hash, img.Deleted, img.Favorited, img.FilePath, img.PHash, img.Width, img.Height, img.TagIDs), img.Hash, adaptor);
                     }
                 }
                 else
@@ -752,7 +751,7 @@ namespace Ange
                     }
                     foreach (ImageInfo img in Result)
                     {
-                        imageListView2.Items.Add(img, img.Hash, adaptor);
+                        imageListView2.Items.Add(new ImageInfoAnge(img.ImageID, img.Hash, img.Deleted, img.Favorited, img.FilePath, img.PHash, img.Width, img.Height, img.TagIDs), img.Hash, adaptor);
                     }
                 }
                 imageListView2.ResumeLayout();
@@ -767,7 +766,7 @@ namespace Ange
                 List<ImageInfo> Result = ErzaDB.GetImagesByPartTag(this.tags_textBox.Text, Form1.Erza);
                 foreach (ImageInfo img in Result)
                 {
-                    imageListView2.Items.Add(img, img.Hash, adaptor);
+                    imageListView2.Items.Add(new ImageInfoAnge(img.ImageID, img.Hash, img.Deleted, img.Favorited, img.FilePath, img.PHash, img.Width, img.Height, img.TagIDs), img.Hash, adaptor);
                 }
                 imageListView2.ResumeLayout();
                 imageListView2.EnsureVisible(0);
@@ -776,7 +775,8 @@ namespace Ange
             }
             if (SelectIsMD5())
             {
-                ImageInfo img = ErzaDB.GetImageWithOutTags(this.tags_textBox.Text, Form1.Erza);
+                ImageInfo temp = ErzaDB.GetImageWithOutTags(this.tags_textBox.Text, Form1.Erza);
+                ImageInfoAnge img = new ImageInfoAnge(temp.ImageID, temp.Hash, temp.Deleted, temp.Favorited, temp.FilePath, temp.PHash, temp.Width, temp.Height, temp.TagIDs);
                 if (img != null)
                 {
                     imageListView2.SuspendLayout();
@@ -798,8 +798,8 @@ namespace Ange
             {
                 imageListView2.SuspendLayout();
                 imageListView2.Items.Clear();
-                List<ImageInfo> Result = new List<ImageInfo>();
-                string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND CAST(width AS FLOAT) / CAST(height AS FLOAT) " + this.tags_textBox.Text;
+                List<ImageInfoAnge> Result = new List<ImageInfoAnge>();
+                string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND CAST(width AS FLOAT) / CAST(height AS FLOAT) " + this.tags_textBox.Text;
                 try
                 {
                     using (SQLiteCommand command = new SQLiteCommand(sql, Form1.Erza))
@@ -807,28 +807,35 @@ namespace Ange
                         SQLiteDataReader reader = command.ExecuteReader();
                         while (reader.Read())
                         {
-                            ImageInfo image = new ImageInfo();
-                            image.ImageID = (long)reader["image_id"];
-                            image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                            image.Hash = (string)reader["hash"];
-                            image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                            image.Width = Convert.ToInt32(reader["width"]);
-                            image.Height = Convert.ToInt32(reader["height"]);
+                            long imageID = (long)reader["image_id"];
+                            string hash = (string)reader["hash"];
+                            bool deleted = Convert.ToBoolean(reader["deleted"]);
+                            bool favorited = Convert.ToBoolean(reader["favorited"]);
+                            int width = Convert.ToInt32(reader["width"]);
+                            int height = Convert.ToInt32(reader["height"]);
+                            string file_path = null;
+                            byte[] phash = null;
+                            List<long> tag_ids = new List<long>();
                             object o = reader["file_path"];
-                            if (o != DBNull.Value)
+                            if (o != null && o != DBNull.Value)
                             {
-                                image.FilePath = (string)o;
+                                file_path = (string)o;
                             }
                             o = reader["phash"];
-                            if (o != DBNull.Value)
+                            if (o != null && o != DBNull.Value)
                             {
-                                image.PHash = (byte[])o;
+                                phash = (byte[])o;
                             }
-                            Result.Add(image);
+                            o = reader["tags"];
+                            if (o != null && o != DBNull.Value)
+                            {
+                                tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                            }
+                            Result.Add(new ImageInfoAnge(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                         }
                         reader.Close();
                     }
-                    foreach (ImageInfo img in Result)
+                    foreach (ImageInfoAnge img in Result)
                     {
                         imageListView2.Items.Add(img, img.Hash, adaptor);
                     }
@@ -847,8 +854,8 @@ namespace Ange
             {
                 imageListView2.SuspendLayout();
                 imageListView2.Items.Clear();
-                List<ImageInfo> Result = new List<ImageInfo>();
-                string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND " + this.tags_textBox.Text;
+                List<ImageInfoAnge> Result = new List<ImageInfoAnge>();
+                string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND " + this.tags_textBox.Text;
                 try
                 {
                     using (SQLiteCommand command = new SQLiteCommand(sql, Form1.Erza))
@@ -856,28 +863,35 @@ namespace Ange
                         SQLiteDataReader reader = command.ExecuteReader();
                         while (reader.Read())
                         {
-                            ImageInfo image = new ImageInfo();
-                            image.ImageID = (long)reader["image_id"];
-                            image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                            image.Hash = (string)reader["hash"];
-                            image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                            image.Width = Convert.ToInt32(reader["width"]);
-                            image.Height = Convert.ToInt32(reader["height"]);
+                            long imageID = (long)reader["image_id"];
+                            string hash = (string)reader["hash"];
+                            bool deleted = Convert.ToBoolean(reader["deleted"]);
+                            bool favorited = Convert.ToBoolean(reader["favorited"]);
+                            int width = Convert.ToInt32(reader["width"]);
+                            int height = Convert.ToInt32(reader["height"]);
+                            string file_path = null;
+                            byte[] phash = null;
+                            List<long> tag_ids = new List<long>();
                             object o = reader["file_path"];
-                            if (o != DBNull.Value)
+                            if (o != null && o != DBNull.Value)
                             {
-                                image.FilePath = (string)o;
+                                file_path = (string)o;
                             }
                             o = reader["phash"];
-                            if (o != DBNull.Value)
+                            if (o != null && o != DBNull.Value)
                             {
-                                image.PHash = (byte[])o;
+                                phash = (byte[])o;
                             }
-                            Result.Add(image);
+                            o = reader["tags"];
+                            if (o != null && o != DBNull.Value)
+                            {
+                                tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                            }
+                            Result.Add(new ImageInfoAnge(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                         }
                         reader.Close();
                     }
-                    foreach (ImageInfo img in Result)
+                    foreach (ImageInfoAnge img in Result)
                     {
                         imageListView2.Items.Add(img, img.Hash, adaptor);
                     }
@@ -915,7 +929,7 @@ namespace Ange
                 PHashOptionsForm form = new PHashOptionsForm();
                 if (form.ShowDialog() == DialogResult.OK)
                 {
-                    ImageInfo img = (ImageInfo)imageListView2.SelectedItems[0].VirtualItemKey;
+                    ImageInfoAnge img = (ImageInfoAnge)imageListView2.SelectedItems[0].VirtualItemKey;
                     List<long> similars = new List<long>();
                     if (img.PHash == null)
                     {
@@ -961,7 +975,7 @@ namespace Ange
                     foreach (long imageid in similars)
                     {
                         ImageInfo temp = ErzaDB.GetImageWithOutTags(imageid, Erza);
-                        imageListView2.Items.Add(temp, temp.Hash, adaptor);
+                        imageListView2.Items.Add(new ImageInfoAnge(temp.ImageID, temp.Hash, temp.Deleted, temp.Favorited, temp.FilePath, temp.PHash, temp.Width, temp.Height, temp.TagIDs), temp.Hash, adaptor);
                     }
                     imageListView2.ResumeLayout();
                     imageListView2.EnsureVisible(0);
@@ -975,7 +989,7 @@ namespace Ange
         {
             if (this.imageListView2.SelectedItems.Count > 0)
             {
-                ImageInfo img = (ImageInfo)this.imageListView2.SelectedItems[0].VirtualItemKey;
+                ImageInfoAnge img = (ImageInfoAnge)this.imageListView2.SelectedItems[0].VirtualItemKey;
                 Process PrFolder = new Process();
                 ProcessStartInfo psi = new ProcessStartInfo();
                 psi.CreateNoWindow = true;
@@ -1000,9 +1014,10 @@ namespace Ange
                         SQLiteTransaction transact = Erza.BeginTransaction();
                         foreach (ImageListViewItem item in this.imageListView2.SelectedItems)
                         {
-                            ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                            ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                             img.AddTags(form.NewTags);
-                            ErzaDB.LoadImageToErza(img, Erza);
+                            //img.AddTags(ErzaDB.GetTagsByImageIDToString(img.ImageID, Erza));
+                            ErzaDB.LoadImageToErza(img, img.Tags, Erza);
                             item.Update();
                         }
                         transact.Commit();
@@ -1015,7 +1030,7 @@ namespace Ange
         {
             if (this.imageListView2.SelectedItems.Count > 0)
             {
-                //ImageInfo img = (ImageInfo)this.imageListView2.SelectedItems[0].VirtualItemKey;
+                //ImageInfoAnge img = (ImageInfoAnge)this.imageListView2.SelectedItems[0].VirtualItemKey;
                 Clipboard.SetText(this.imageListView2.SelectedItems[0].UserComment);
             }
         }
@@ -1024,7 +1039,7 @@ namespace Ange
         {
             if (e.Item != null)
             {
-                ImageInfo img = (ImageInfo)e.Item.VirtualItemKey;
+                ImageInfoAnge img = (ImageInfoAnge)e.Item.VirtualItemKey;
                 //string[] tags = e.Item.UserComment.Split(' ');
                 toolTip1.ToolTipTitle = "Тегов " + img.Tags.Count.ToString();
                 StringBuilder tt = new StringBuilder();
@@ -1055,36 +1070,43 @@ namespace Ange
             tags_textBox.Text = String.Empty;
             imageListView2.SuspendLayout();
             imageListView2.Items.Clear();
-            List<ImageInfo> Result = new List<ImageInfo>();
+            List<ImageInfoAnge> Result = new List<ImageInfoAnge>();
             using (SQLiteCommand command = new SQLiteCommand())
             {
-                command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash FROM images WHERE deleted = 0 AND tags IS NULL;";
+                command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash, tags FROM images WHERE deleted = 0 AND tags IS NULL;";
                 command.Connection = Form1.Erza;
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Hash = (string)reader["hash"];
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string file_path = null;
+                    byte[] phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    Result.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                    }
+                    Result.Add(new ImageInfoAnge(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
             }
-            foreach (ImageInfo img in Result)
+            foreach (ImageInfoAnge img in Result)
             {
                 imageListView2.Items.Add(img, img.Hash, adaptor);
             }
@@ -1099,7 +1121,7 @@ namespace Ange
             {
                 foreach (ImageListViewItem item in this.imageListView2.SelectedItems)
                 {
-                    ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                    ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                     ErzaDB.SetImageFavorit(img.ImageID, true, Erza);
                 }
             }
@@ -1111,7 +1133,7 @@ namespace Ange
             {
                 foreach (ImageListViewItem item in this.imageListView2.SelectedItems)
                 {
-                    ImageInfo img = (ImageInfo)item.VirtualItemKey;
+                    ImageInfoAnge img = (ImageInfoAnge)item.VirtualItemKey;
                     ErzaDB.SetImageFavorit(img.ImageID, false, Erza);
                 }
             }
@@ -1122,36 +1144,43 @@ namespace Ange
             tags_textBox.Text = String.Empty;
             imageListView2.SuspendLayout();
             imageListView2.Items.Clear();
-            List<ImageInfo> Result = new List<ImageInfo>();
+            List<ImageInfoAnge> Result = new List<ImageInfoAnge>();
             using (SQLiteCommand command = new SQLiteCommand())
             {
-                command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash FROM images WHERE deleted = 0 AND favorited = 1";
+                command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash, tags FROM images WHERE deleted = 0 AND favorited = 1";
                 command.Connection = Form1.Erza;
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Hash = (string)reader["hash"];
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string file_path = null;
+                    byte[] phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    Result.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                    }
+                    Result.Add(new ImageInfoAnge(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
             }
-            foreach (ImageInfo img in Result)
+            foreach (ImageInfoAnge img in Result)
             {
                 imageListView2.Items.Add(img, img.Hash, adaptor);
             }

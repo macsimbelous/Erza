@@ -25,11 +25,11 @@ namespace Risa
         }
         private void OnOpened(object? sender, EventArgs e)
         {
-            SimilarNumericUpDown.Value = (decimal)MainWindow.Options.ImageSimilarity * 100;
+            SimilarNumericUpDown.Value = (decimal)MainWindow.Options.ImageSimilarity;
         }
         private void OnClosing(object? sender, WindowClosingEventArgs e)
         {
-            MainWindow.Options.ImageSimilarity = Convert.ToDouble(SimilarNumericUpDown.Value) / 100;
+            MainWindow.Options.ImageSimilarity = Convert.ToDouble(SimilarNumericUpDown.Value);
         }
     }
 }

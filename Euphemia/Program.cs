@@ -79,11 +79,12 @@ namespace Euphemia
                         {
                             count++;
                             Console.WriteLine("Подсчитываю хэш {0} [{1}/{2}]", Path.GetFileName(file), count, files_in_dir.Count);
-                            ImageInfo img = new ImageInfo();
                             byte[] temp = CalculateHashFile(file);
-                            img.Hash = BitConverter.ToString(temp).Replace("-", string.Empty);
-                            img.Hash = img.Hash.ToLower();
-                            img.FilePath = file;
+                            string Hash = BitConverter.ToString(temp).Replace("-", string.Empty);
+                            Hash = Hash.ToLower();
+                            string FilePath = file;
+                            ImageInfo img = new ImageInfo(-1, Hash);
+                            img.FilePath = FilePath;
                             il.Add(img);
                         }
                     }
@@ -102,10 +103,11 @@ namespace Euphemia
                                 continue;
                             }
                             Console.WriteLine("Подсчитываю хэш {0} [{1}/{2}]", Path.GetFileName(file), count, files_in_dir.Count);
-                            ImageInfo img = new ImageInfo();
+                            
                             byte[] temp = CalculateHashFile(file);
-                            img.Hash = BitConverter.ToString(temp).Replace("-", string.Empty);
-                            img.Hash = img.Hash.ToLower();
+                            string Hash = BitConverter.ToString(temp).Replace("-", string.Empty);
+                            Hash = Hash.ToLower();
+                            ImageInfo img = new ImageInfo(-1, Hash);
                             img.FilePath = file;
                             il.Add(img);
                         }
@@ -140,14 +142,16 @@ namespace Euphemia
                 List <ImageInfo> img_list = new List<ImageInfo>();
                 using (SQLiteCommand command = new SQLiteCommand())
                 {
-                    command.CommandText = "SELECT image_id, file_path FROM images WHERE file_path IS NOT NULL ORDER BY file_path ASC";
+                    command.CommandText = "SELECT image_id, file_path, hash FROM images WHERE file_path IS NOT NULL ORDER BY file_path ASC";
                     command.Connection = connection;
                     SQLiteDataReader reader = command.ExecuteReader();
                     int count = 0;
                     while (reader.Read())
                     {
-                        ImageInfo img = new ImageInfo();
-                        img.ImageID = (long)reader["image_id"];
+                        
+                        long ImageID = (long)reader["image_id"];
+                        string hash = (string)reader["hash"];
+                        ImageInfo img = new ImageInfo(ImageID, hash);
                         img.FilePath = (string)reader["file_path"];
                         img_list.Add(img);
                         count++;

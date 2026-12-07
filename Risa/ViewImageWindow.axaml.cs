@@ -240,8 +240,8 @@ namespace Risa
             {
                 ImageInfo img = AllImages[Index].ImageInfo;
                 string[] tags = result.Trim().Split(' ');
-                img.AddTags(tags);
-                ErzaDB.LoadImageToErza(img, MainWindow.Erza);
+                //img.AddTags(tags);
+                ErzaDB.LoadImageToErza(img, tags, MainWindow.Erza);
                 ImageTags = GetTags(img.ImageID);
                 TagsListBox.ItemsSource = ImageTags;
                 CountTagsTextBlock.Text = ImageTags.Count.ToString();
@@ -331,9 +331,9 @@ namespace Risa
                     temp.Add(tags[i].Name);
                 }
             }
-            AllImages[Index].ImageInfo.AddTags(temp.ToList());
-            AllImages[Index].ImageInfo.Tags = AllImages[Index].ImageInfo.Tags.Distinct().ToList();
-            ErzaDB.LoadImageToErza(AllImages[Index].ImageInfo, MainWindow.Erza);
+            //AllImages[Index].ImageInfo.AddTags(temp.ToList());
+            //AllImages[Index].ImageInfo.Tags = AllImages[Index].ImageInfo.Tags.Distinct().ToList();
+            ErzaDB.LoadImageToErza(AllImages[Index].ImageInfo, temp, MainWindow.Erza);
             List<TagInfo> temp2 = ErzaDB.GetTagsByImageID(AllImages[Index].ImageInfo.ImageID, MainWindow.Erza);
             ImageTags = GetTags(AllImages[Index].ImageInfo.ImageID);
             TagsListBox.ItemsSource = ImageTags;

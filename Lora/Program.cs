@@ -89,7 +89,7 @@ namespace Lora
                     List<long> tagids = new List<long>();
                     foreach (long imageid in item.Similars)
                     {
-                        tagids.AddRange(ErzaDB.GetTagsByImageIDToTagIDs(imageid, connection));
+                        tagids.AddRange(ErzaDB.GetTagIDsByImageID(imageid, connection));
                     }
                     tagids = tagids.Distinct().ToList();
                     if (tagids.Count > 0)
@@ -243,7 +243,7 @@ namespace Lora
                     List<long> tagids = new List<long>();
                     foreach (long imageid in item.Similars)
                     {
-                        tagids.AddRange(ErzaDB.GetTagsByImageIDToTagIDs(imageid, connection));
+                        tagids.AddRange(ErzaDB.GetTagIDsByImageID(imageid, connection));
                     }
                     tagids = tagids.Distinct().ToList();
                     if (tagids.Count > 0)

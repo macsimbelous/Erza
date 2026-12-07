@@ -16,7 +16,7 @@ namespace Ange
 {
     public partial class SlideShowForm : Form
     {
-        public List<ImageInfo> Result;
+        public List<ImageInfoAnge> Result;
         public int Index = 0;
         public bool RandomShow = false;
         private Random rnd;

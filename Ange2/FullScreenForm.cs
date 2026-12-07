@@ -31,7 +31,7 @@ namespace Ange
 {
     public partial class FullScreenForm : Form
     {
-        public List<ImageInfo> Result;
+        public List<ImageInfoAnge> Result;
         public int Index = 0;
         //public Form1 main_form;
         public long FileSize = 0;

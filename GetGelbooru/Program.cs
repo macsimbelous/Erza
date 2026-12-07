@@ -351,12 +351,10 @@ namespace GetGelbooru
                     }
                 }
                 if (tags.Count <= 0) { return; }
-                ImageInfo img = new ImageInfo();
-                img.Hash = Md5;
-                img.Tags.AddRange(tags);
+                ImageInfo img = new ImageInfo(-1, Md5);
                 img.Deleted = false;
                 SQLiteTransaction transact = Program.connection.BeginTransaction();
-                ErzaDB.LoadImageToErza(img, Program.connection);
+                ErzaDB.LoadImageToErza(img, tags, Program.connection);
                 transact.Commit();
             }
             catch (Exception ex)

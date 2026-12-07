@@ -34,7 +34,7 @@ namespace Ange
 {
     public partial class ViewImageForm : Form
     {
-        public List<ImageInfo> Result;
+        public List<ImageInfoAnge> Result;
         public int Index = 0;
         //public string SelectedTag = null;
         public List<string> SelectedTags = null;
@@ -513,7 +513,7 @@ namespace Ange
             if (form.ShowDialog() == DialogResult.OK)
             {
                 Result[this.Index].AddTags(form.NewTags);
-                ErzaDB.LoadImageToErza(Result[this.Index], Erza);
+                ErzaDB.LoadImageToErza(Result[this.Index], Result[this.Index].Tags, Erza);
                 //ErzaDB.AddTagToImage(Result[this.Index].ImageID, form.NewTag, Erza);
                 List<TagInfo> temp = ErzaDB.GetTagsByImageID(Result[this.Index].ImageID, this.Erza);
                 this.Tags = new BindingList<TagInfo>(temp.OrderBy(tag => tag.Tag).ToList());
@@ -621,7 +621,7 @@ namespace Ange
             }
             Result[this.Index].AddTags(temp.ToList());
             Result[this.Index].Tags = Result[this.Index].Tags.Distinct().ToList();
-            ErzaDB.LoadImageToErza(Result[this.Index], Erza);
+            ErzaDB.LoadImageToErza(Result[this.Index], Result[this.Index].Tags, Erza);
             //ErzaDB.AddTagToImage(Result[this.Index].ImageID, form.NewTag, Erza);
             List<TagInfo> temp2 = ErzaDB.GetTagsByImageID(Result[this.Index].ImageID, this.Erza);
             this.Tags = new BindingList<TagInfo>(temp2.OrderBy(tag => tag.Tag).ToList());

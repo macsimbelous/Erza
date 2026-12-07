@@ -27,8 +27,8 @@ namespace Risa;
 
 public partial class MainWindow : Window
 {
-    public static SQLiteConnection Erza;
-    public static RisaOptions Options;
+    public static SQLiteConnection? Erza;
+    public static RisaOptions? Options;
     private const int PreviewWidth = 300;
     private const int PreviewHeight = 225;
     public ObservableCollection<string> Tags { get; } = new();
@@ -558,8 +558,8 @@ public partial class MainWindow : Window
             {
                 ImageInfo img = first.ImageInfo;
                 string[] tags = result.Trim().Split(' ');
-                img.AddTags(tags);
-                ErzaDB.LoadImageToErza(img, MainWindow.Erza);
+                ErzaDB.LoadImageToErza(img, tags, MainWindow.Erza);
+                img.AddTagIDs(ErzaDB.GetTagIDsByImageID(img.ImageID, MainWindow.Erza));
             }
         }
     }
@@ -648,6 +648,10 @@ public partial class MainWindow : Window
             {
                 double similar = Convert.ToDouble(result) / 100;
                 vm.LoadImagesBySimillar(first, similar);
+                ResultText.Text = vm.CountImages.ToString();
+                RowsListBox.ScrollIntoView(0);
+                autobox.Text = String.Empty;
+                option_comboBox.SelectedIndex = 0;
             }
         }
     }

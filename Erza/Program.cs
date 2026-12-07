@@ -47,7 +47,7 @@ namespace Erza
             try
             {
                 LoadSettings();
-                List<ImageInfo2> il = new List<ImageInfo2>();
+                List<ImageInfoErza> il = new List<ImageInfoErza>();
                 Program.tags = new List<string>();
                 ParseArgs(args);
                 if (tags.Count <= 0)
@@ -102,7 +102,7 @@ namespace Erza
                     SQLiteTransaction transact = connection.BeginTransaction();
                     for (int i = 0; i < il.Count; i++)
                     {
-                        ErzaLib2.ErzaDB.LoadImageToErza(il[i], connection);
+                        ErzaLib2.ErzaDB.LoadImageToErza(il[i], il[i].Tags, connection);
                         Console.Write("Обрабатываю хэш {0} ({1}/{2})\r", il[i].Hash, i, il.Count);
                     }
                     transact.Commit();
@@ -223,11 +223,11 @@ namespace Erza
                 Program.tags.Add(param);
             }
         }
-        static List<ImageInfo2> get_hash_danbooru_new_api(string tag)
+        static List<ImageInfoErza> get_hash_danbooru_new_api(string tag)
         {
             const int DANBOORU_LIMIT_POSTS = 100;
             int nPage = 1;                //Счетчик страниц
-            List<ImageInfo2> img_list = new List<ImageInfo2>();
+            List<ImageInfoErza> img_list = new List<ImageInfoErza>();
             int count_errors = 0;
             for (; ; )
             {
@@ -257,7 +257,7 @@ namespace Erza
                             break;
                         }
                     }
-                    List<ImageInfo2> list = ParseXMLDanBooru_new_api(xml);
+                    List<ImageInfoErza> list = ParseXMLDanBooru_new_api(xml);
                     if (list.Count <= 0)
                     {
                         break;
@@ -293,12 +293,12 @@ namespace Erza
             }
             return img_list;
         }
-        static List<ImageInfo2> get_hash_konachan(string tag)
+        static List<ImageInfoErza> get_hash_konachan(string tag)
         {
             const int KONACHAN_LIMIT_POSTS = 100;
             int nPostsCount = 0;          //Счетчик постов для скачивания
             int nPage = 1;                //Счетчик страниц
-            List<ImageInfo2> img_list = new List<ImageInfo2>();
+            List<ImageInfoErza> img_list = new List<ImageInfoErza>();
             int count = 0;
             while (true)
             {
@@ -347,7 +347,7 @@ namespace Erza
                             break;
                         }
                     }
-                    List<ImageInfo2> list = ParseXMLKonachan(xml);
+                    List<ImageInfoErza> list = ParseXMLKonachan(xml);
                     if (list.Count <= 0)
                     {
                         break;
@@ -368,12 +368,12 @@ namespace Erza
             }
             return img_list;
         }
-        static List<ImageInfo2> get_hash_imouto(string tag)
+        static List<ImageInfoErza> get_hash_imouto(string tag)
         {
             const int YANDERE_LIMIT_POSTS = 100;
             int nPostsCount = 0;          //Счетчик постов для скачивания
             int nPage = 1;                //Счетчик страниц
-            List<ImageInfo2> img_list = new List<ImageInfo2>();
+            List<ImageInfoErza> img_list = new List<ImageInfoErza>();
             int count = 0;
             while (true)
             {
@@ -423,7 +423,7 @@ namespace Erza
                             break;
                         }
                     }
-                    List<ImageInfo2> list = ParseXMLYandere(xml);
+                    List<ImageInfoErza> list = ParseXMLYandere(xml);
                     if (list.Count <= 0)
                     {
                         break;
@@ -445,7 +445,7 @@ namespace Erza
             Client.Dispose();
             return img_list;
         }
-        static List<ImageInfo2> get_hash_gelbooru(string tag)
+        static List<ImageInfoErza> get_hash_gelbooru(string tag)
         {
             if (gelbooru_cookies == null)
             {
@@ -459,7 +459,7 @@ namespace Erza
             const int GELBOORU_LIMIT_POSTS = 100;
             int nPostsCount = 0;          //Счетчик постов для скачивания
             int nPage = 0;                //Счетчик страниц
-            List<ImageInfo2> img_list = new List<ImageInfo2>();
+            List<ImageInfoErza> img_list = new List<ImageInfoErza>();
             int count = 0;
             while (true)
             {
@@ -501,7 +501,7 @@ namespace Erza
                             break;
                         }
                     }
-                    List<ImageInfo2> list = ParseXMLGelBooru(xml);
+                    List<ImageInfoErza> list = ParseXMLGelBooru(xml);
                     if (list.Count <= 0)
                     {
                         break;
@@ -708,9 +708,9 @@ namespace Erza
             }
             return source;
         }
-        static List<ImageInfo2> ParseXMLKonachan(string strXML)
+        static List<ImageInfoErza> ParseXMLKonachan(string strXML)
         {
-            List<ImageInfo2> list = new List<ImageInfo2>();
+            List<ImageInfoErza> list = new List<ImageInfoErza>();
             XmlDocument mXML = new XmlDocument();
             try
             {
@@ -725,7 +725,7 @@ namespace Erza
             //Парсим посты
             for (int i = 0; i < nodeList.Count; i++)
             {
-                ImageInfo2 mImgDescriptor = new ImageInfo2();
+                ImageInfoErza mImgDescriptor = new ImageInfoErza();
                 XmlNode node = nodeList.Item(i);
                 for (int j = 0; j < node.Attributes.Count; j++)
                 {
@@ -737,7 +737,7 @@ namespace Erza
                     }
                     if (node.Attributes[j].Name == "md5")
                     {
-                        mImgDescriptor.SetHashString(node.Attributes[j].Value);
+                        mImgDescriptor.Hash = node.Attributes[j].Value;
                         //mImgDescriptor.hash = HexStringToBytes(node.Attributes[j].Value);
                     }
                     if (node.Attributes[j].Name == "file_url")
@@ -763,9 +763,9 @@ namespace Erza
             }
             return list;
         }
-        static List<ImageInfo2> ParseXMLGelBooru(string strXML)
+        static List<ImageInfoErza> ParseXMLGelBooru(string strXML)
         {
-            List<ImageInfo2> list = new List<ImageInfo2>();
+            List<ImageInfoErza> list = new List<ImageInfoErza>();
             XmlDocument mXML = new XmlDocument();
             try
             {
@@ -780,7 +780,7 @@ namespace Erza
             //Парсим посты
             for (int i = 0; i < nodeList.Count; i++)
             {
-                ImageInfo2 mImgDescriptor = new ImageInfo2();
+                ImageInfoErza mImgDescriptor = new ImageInfoErza();
                 XmlNode node = nodeList.Item(i);
                 for (int j = 0; j < node.Attributes.Count; j++)
                 {
@@ -792,7 +792,7 @@ namespace Erza
                     }
                     if (node.Attributes[j].Name == "md5")
                     {
-                        mImgDescriptor.SetHashString(node.Attributes[j].Value);
+                        mImgDescriptor.Hash = node.Attributes[j].Value;
                         //mImgDescriptor.hash = HexStringToBytes(node.Attributes[j].Value);
                     }
                     if (node.Attributes[j].Name == "file_url")
@@ -820,9 +820,9 @@ namespace Erza
             }
             return list;
         }
-        static List<ImageInfo2> ParseXMLYandere(string strXML)
+        static List<ImageInfoErza> ParseXMLYandere(string strXML)
         {
-            List<ImageInfo2> list = new List<ImageInfo2>();
+            List<ImageInfoErza> list = new List<ImageInfoErza>();
             XmlDocument mXML = new XmlDocument();
             try
             {
@@ -837,7 +837,7 @@ namespace Erza
             //Парсим посты
             for (int i = 0; i < nodeList.Count; i++)
             {
-                ImageInfo2 mImgDescriptor = new ImageInfo2();
+                ImageInfoErza mImgDescriptor = new ImageInfoErza();
                 XmlNode node = nodeList.Item(i);
                 for (int j = 0; j < node.Attributes.Count; j++)
                 {
@@ -849,7 +849,7 @@ namespace Erza
                     }
                     if (node.Attributes[j].Name == "md5")
                     {
-                        mImgDescriptor.SetHashString(node.Attributes[j].Value);
+                        mImgDescriptor.Hash = node.Attributes[j].Value;
                         //mImgDescriptor.hash = HexStringToBytes(node.Attributes[j].Value);
                     }
                     if (node.Attributes[j].Name == "file_url")
@@ -874,9 +874,9 @@ namespace Erza
             }
             return list;
         }
-        static List<ImageInfo2> ParseXMLDanBooru_new_api(string strXML)
+        static List<ImageInfoErza> ParseXMLDanBooru_new_api(string strXML)
         {
-            List<ImageInfo2> list = new List<ImageInfo2>();
+            List<ImageInfoErza> list = new List<ImageInfoErza>();
             XmlDocument mXML = new XmlDocument();
             try
             {
@@ -891,11 +891,11 @@ namespace Erza
             //Парсим посты
             foreach (XmlNode node in nodeList)
             {
-                ImageInfo2 mImgDescriptor = new ImageInfo2();
+                ImageInfoErza mImgDescriptor = new ImageInfoErza();
                 //Console.WriteLine(node.OuterXml);
                 XmlElement md5 = node["md5"];
                 if (md5 == null) { continue; }
-                mImgDescriptor.SetHashString(md5.InnerText);
+                mImgDescriptor.Hash = md5.InnerText;
                 //mImgDescriptor.hash = HexStringToBytes(md5.InnerText);
                 XmlElement tags = node["tag-string"];
                 mImgDescriptor.AddStringOfTags(tags.InnerText);
@@ -966,7 +966,7 @@ namespace Erza
 
             return result;
         }
-        static int FindHash(List<ImageInfo2> list, ImageInfo2 img)
+        static int FindHash(List<ImageInfoErza> list, ImageInfoErza img)
         {
             for (int i = 0; i < list.Count; i++)
             {
@@ -977,7 +977,7 @@ namespace Erza
             }
             return -1;
         }
-        static List<ImageInfo2> SliyanieLists(List<ImageInfo2> list, List<ImageInfo2> temp)
+        static List<ImageInfoErza> SliyanieLists(List<ImageInfoErza> list, List<ImageInfoErza> temp)
         {
             for (int temp_i = 0; temp_i < temp.Count; temp_i++)
             {
@@ -1035,7 +1035,7 @@ namespace Erza
             }
         }
         #region DownloadFile
-        static int download(List<ImageInfo2> list, string dir)
+        static int download(List<ImageInfoErza> list, string dir)
         {
             int count_complit = 0;
             int count_deleted = 0;
@@ -1078,7 +1078,7 @@ namespace Erza
             Console.WriteLine("Успешно скачано: {0}\nСкачано ренее: {1}\nУдалено ранее: {2}\nОшибочно: {3}\nВсего: {4}", count_complit, count_skip, count_deleted, count_error, list.Count);
             return 0;
         }
-        static long DownloadImage(ImageInfo2 img, string dir)
+        static long DownloadImage(ImageInfoErza img, string dir)
         {
             int cnt;
             if (Program.config.LimitError < 1)
@@ -1128,7 +1128,7 @@ namespace Erza
             }
             return 1;
         }
-        static string GetReferer(string url, ImageInfo2 img)
+        static string GetReferer(string url, ImageInfoErza img)
         {
             if (url.LastIndexOf("gelbooru.com/") >= 0)
             {
@@ -1234,7 +1234,7 @@ namespace Erza
         }
         #endregion
     }
-    class ImageInfo2 : ErzaLib2.ImageInfo
+    class ImageInfoErza : ErzaLib2.ImageInfo
     {
         public List<string> urls = new List<string>();
         public int sankaku_post_id = 0;
@@ -1247,20 +1247,49 @@ namespace Erza
         public string gelbooru_url = null;
         public string konachan_url = null;
         public string yandere_url = null;
-        public void SetHashString(string hash_string)
+        public List<string> Tags = new List<string>();
+        public ImageInfoErza(): base(-1, String.Empty) { }
+        public string GetStringOfTags()
         {
-            this.Hash = hash_string;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < this.Tags.Count; i++)
+            {
+                if (i == 0)
+                {
+                    sb.Append(this.Tags[i]);
+                }
+                else
+                {
+                    sb.Append(' ');
+                    sb.Append(this.Tags[i]);
+                }
+            }
+            return sb.ToString();
         }
-        public override string ToString()
+        public void AddTag(string tag)
         {
-            if (this.FilePath != String.Empty)
+            if (!string.IsNullOrEmpty(tag) && !this.Tags.Contains(tag))
             {
-                return this.FilePath.Substring(this.FilePath.LastIndexOf('\\') + 1);
+                this.Tags.Add(tag);
             }
-            else
+        }
+        public void AddTags(IEnumerable<string> tags)
+        {
+            if (tags == null) return;
+            foreach (string tag in tags)
             {
-                return "No File!";
+                if (!string.IsNullOrEmpty(tag) && !this.Tags.Contains(tag))
+                {
+                    this.Tags.Add(tag);
+                }
             }
+        }
+        public void AddStringOfTags(string tagsString)
+        {
+            if (string.IsNullOrWhiteSpace(tagsString)) return;
+
+            string[] tagsArray = tagsString.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            AddTags(tagsArray);
         }
     }
     [DataContract]

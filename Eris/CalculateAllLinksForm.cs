@@ -28,25 +28,32 @@ namespace Eris
         private void LongRunningTask(object o)
         {
             List<ImageInfo> images = new List<ImageInfo>();
-            string sql = "SELECT image_id, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL;";
+            string sql = "SELECT image_id, hash, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL;";
             using (SQLiteCommand command = new SQLiteCommand(sql, connection))
             {
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
                     //image.ImageID = (long)reader["image_id"];
-                    image.ImageID = reader.GetInt64(0);
+                    long imageID = reader.GetInt64(0);
+                    List<long> tags = null;
+                    string hash = null;
                     if (!reader.IsDBNull(1))
                     {
-                        image.TagIDs = ErzaDB.ParseStringOfTagIDs(reader.GetString(1));
+                        hash = reader.GetString(1);
+                    }
+                    if (!reader.IsDBNull(2))
+                    {
+                        tags = ErzaDB.ParseStringOfTagIDs(reader.GetString(2));
                     }
                     /*object tags = reader["tags"];
                     if (tags != DBNull.Value)
                     {
                         image.TagIDs = ParseStringOfTagIDs((string)tags);
                     }*/
-                    images.Add(image);
+                    ImageInfo img = new ImageInfo(imageID, hash);
+                    img.TagIDs = tags;
+                    images.Add(img);
                 }
                 reader.Close();
             }

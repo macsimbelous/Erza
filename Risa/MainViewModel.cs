@@ -141,7 +141,7 @@ public partial class MainViewModel : ObservableObject
     {
         _allImages.Clear();
         List<ImageInfo> Result = new List<ImageInfo>();
-        string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND CAST(width AS FLOAT) / CAST(height AS FLOAT) " + Ratio;
+        string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND CAST(width AS FLOAT) / CAST(height AS FLOAT) " + Ratio;
         try
         {
             using (SQLiteCommand command = new SQLiteCommand(sql, MainWindow.Erza))
@@ -149,24 +149,31 @@ public partial class MainViewModel : ObservableObject
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Hash = (string)reader["hash"];
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    Result.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                    }
+                    Result.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
             }
@@ -185,7 +192,7 @@ public partial class MainViewModel : ObservableObject
     {
         _allImages.Clear();
         List<ImageInfo> Result = new List<ImageInfo>();
-        string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND " + SQL;
+        string sql = "SELECT image_id, favorited, deleted, width, height, hash, phash, file_path, tags FROM images WHERE deleted = 0 AND file_path IS NOT NULL AND " + SQL;
         try
         {
             using (SQLiteCommand command = new SQLiteCommand(sql, MainWindow.Erza))
@@ -193,24 +200,31 @@ public partial class MainViewModel : ObservableObject
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    ImageInfo image = new ImageInfo();
-                    image.ImageID = (long)reader["image_id"];
-                    image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                    image.Hash = (string)reader["hash"];
-                    image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                    image.Width = Convert.ToInt32(reader["width"]);
-                    image.Height = Convert.ToInt32(reader["height"]);
+                    long imageID = (long)reader["image_id"];
+                    string hash = (string)reader["hash"];
+                    bool deleted = Convert.ToBoolean(reader["deleted"]);
+                    bool favorited = Convert.ToBoolean(reader["favorited"]);
+                    int width = Convert.ToInt32(reader["width"]);
+                    int height = Convert.ToInt32(reader["height"]);
+                    string? file_path = null;
+                    byte[]? phash = null;
+                    List<long> tag_ids = new List<long>();
                     object o = reader["file_path"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.FilePath = (string)o;
+                        file_path = (string)o;
                     }
                     o = reader["phash"];
-                    if (o != DBNull.Value)
+                    if (o != null && o != DBNull.Value)
                     {
-                        image.PHash = (byte[])o;
+                        phash = (byte[])o;
                     }
-                    Result.Add(image);
+                    o = reader["tags"];
+                    if (o != null && o != DBNull.Value)
+                    {
+                        tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                    }
+                    Result.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
                 }
                 reader.Close();
             }
@@ -231,29 +245,36 @@ public partial class MainViewModel : ObservableObject
         List<ImageInfo> Result = new List<ImageInfo>();
         using (SQLiteCommand command = new SQLiteCommand())
         {
-            command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash FROM images WHERE deleted = 0 AND tags IS NULL;";
+            command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash, tags FROM images WHERE deleted = 0 AND tags IS NULL;";
             command.Connection = MainWindow.Erza;
             SQLiteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
-                ImageInfo image = new ImageInfo();
-                image.ImageID = (long)reader["image_id"];
-                image.Hash = (string)reader["hash"];
-                image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                image.Width = Convert.ToInt32(reader["width"]);
-                image.Height = Convert.ToInt32(reader["height"]);
+                long imageID = (long)reader["image_id"];
+                string hash = (string)reader["hash"];
+                bool deleted = Convert.ToBoolean(reader["deleted"]);
+                bool favorited = Convert.ToBoolean(reader["favorited"]);
+                int width = Convert.ToInt32(reader["width"]);
+                int height = Convert.ToInt32(reader["height"]);
+                string? file_path = null;
+                byte[]? phash = null;
+                List<long> tag_ids = new List<long>();
                 object o = reader["file_path"];
-                if (o != DBNull.Value)
+                if (o != null && o != DBNull.Value)
                 {
-                    image.FilePath = (string)o;
+                    file_path = (string)o;
                 }
                 o = reader["phash"];
-                if (o != DBNull.Value)
+                if (o != null && o != DBNull.Value)
                 {
-                    image.PHash = (byte[])o;
+                    phash = (byte[])o;
                 }
-                Result.Add(image);
+                o = reader["tags"];
+                if (o != null && o != DBNull.Value)
+                {
+                    tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                }
+                Result.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
             }
             reader.Close();
         }
@@ -269,29 +290,36 @@ public partial class MainViewModel : ObservableObject
         List<ImageInfo> Result = new List<ImageInfo>();
         using (SQLiteCommand command = new SQLiteCommand())
         {
-            command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash FROM images WHERE deleted = 0 AND favorited = 1";
+            command.CommandText = "SELECT image_id, hash, deleted, file_path, width, height, favorited, phash, tags FROM images WHERE deleted = 0 AND favorited = 1";
             command.Connection = MainWindow.Erza;
             SQLiteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
-                ImageInfo image = new ImageInfo();
-                image.ImageID = (long)reader["image_id"];
-                image.Hash = (string)reader["hash"];
-                image.Deleted = Convert.ToBoolean(reader["deleted"]);
-                image.Favorited = Convert.ToBoolean(reader["favorited"]);
-                image.Width = Convert.ToInt32(reader["width"]);
-                image.Height = Convert.ToInt32(reader["height"]);
+                long imageID = (long)reader["image_id"];
+                string hash = (string)reader["hash"];
+                bool deleted = Convert.ToBoolean(reader["deleted"]);
+                bool favorited = Convert.ToBoolean(reader["favorited"]);
+                int width = Convert.ToInt32(reader["width"]);
+                int height = Convert.ToInt32(reader["height"]);
+                string? file_path = null;
+                byte[]? phash = null;
+                List<long> tag_ids = new List<long>();
                 object o = reader["file_path"];
-                if (o != DBNull.Value)
+                if (o != null && o != DBNull.Value)
                 {
-                    image.FilePath = (string)o;
+                    file_path = (string)o;
                 }
                 o = reader["phash"];
-                if (o != DBNull.Value)
+                if (o != null && o != DBNull.Value)
                 {
-                    image.PHash = (byte[])o;
+                    phash = (byte[])o;
                 }
-                Result.Add(image);
+                o = reader["tags"];
+                if (o != null && o != DBNull.Value)
+                {
+                    tag_ids = ErzaDB.ParseStringOfTagIDs((string)o);
+                }
+                Result.Add(new ImageInfo(imageID, hash, deleted, favorited, file_path, phash, width, height, tag_ids));
             }
             reader.Close();
         }
