@@ -537,6 +537,7 @@ public partial class MainWindow : Window
         MainViewModel vm = (MainViewModel)DataContext;
         vm.LoadImagesByNoTags();
         ResultText.Text = vm.CountImages.ToString();
+        RowsListBox.ScrollIntoView(0);
     }
     private async void OnFavoritedShowMenuItemClick(object? sender, RoutedEventArgs e)
     {
