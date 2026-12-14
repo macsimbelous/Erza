@@ -192,6 +192,7 @@ namespace Risa
                         MainViewModel vm = (MainViewModel)DataContext;
                         List<ImageItem> temp = new List<ImageItem>();
                         temp.Add(AllImages[Index]);
+                        ImageBehavior.SetAnimatedSource(CurrentImage, null);
                         vm.RemoveSelected(temp);
                         if (Index >= AllImages.Count)
                         {
