@@ -96,6 +96,7 @@ namespace Risa
             ImageFormatTextBlock.Text = Path.GetExtension(item.ImageInfo.FilePath).ToUpper().Remove(0, 1);
             ImageResolutionTextBlock.Text = CurrentImage.Source.Size.ToString();
             ImageFileSizeTextBlock.Text = new FileInfo(item.ImageInfo.FilePath).Length.ToString("N0");
+            this.Title = Path.GetFileName(item.ImageInfo.FilePath);
         }
         private void OnOpened(object? sender, EventArgs e)
         {

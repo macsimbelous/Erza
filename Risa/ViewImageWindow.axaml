@@ -21,9 +21,19 @@
         <GridSplitter Grid.Column="1" Background="Gray" ResizeDirection="Columns" Grid.RowSpan="3"/>
         <!--<ListBox Grid.Row="0" Grid.Column="0" x:Name="TagsListBox"></ListBox>-->
         <ListBox Grid.Row="0" Grid.Column="0" x:Name="TagsListBox" SelectionMode="Multiple" Margin="2,0,2,0">
+            <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+            <!-- Задаём точную высоту строки -->
+            <Setter Property="Height" Value="20"/>
+            <!-- Убираем лишние внутренние отступы, чтобы текст не обрезался -->
+            <Setter Property="Padding" Value="8,0"/>
+            <!-- Центрируем содержимое по вертикали -->
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </ListBox.Styles>
         <ListBox.ItemTemplate>
             <DataTemplate x:DataType="models:RisaTagInfo">
-                <Grid ColumnDefinitions="*, Auto" Margin="4">
+                <Grid ColumnDefinitions="*, Auto" Margin="1">
                     <!-- Название тега (тоже окрашено в цвет типа) -->
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Tag}" 
@@ -50,7 +60,7 @@
                                Text="{Binding Count, StringFormat='({0})'}" 
                                Foreground="Gray" 
                                VerticalAlignment="Center"
-                               Margin="8,0,0,0"/>
+                               Margin="1,0,0,0"/>
                 </Grid>
             </DataTemplate>
         </ListBox.ItemTemplate>
