@@ -47,7 +47,13 @@ namespace Risa
             var fileUri = new Uri(Path.GetFullPath(filePath));
 
             // Назначаем источник анимации
-            var stream = File.OpenRead(filePath);
+            //var stream = File.OpenRead(filePath);
+            var stream = new MemoryStream();
+            using (FileStream fileStream = File.OpenRead(filePath))
+            {
+                fileStream.CopyTo(stream);
+            }
+            stream.Position = 0;
             var source = new AnimatedImageSourceStream(stream);
             ImageBehavior.SetAnimatedSource(CurrentImage, source);
 
